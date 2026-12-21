@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     ".agents/**",
     ".claude/**",
+    // Separate project with its own lint/type configuration
+    "loyalty-platform/**",
   ]),
 ]);
 

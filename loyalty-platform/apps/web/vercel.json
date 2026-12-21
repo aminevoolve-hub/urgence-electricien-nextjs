@@ -1,0 +1,7 @@
+{
+  "crons": [
+    { "path": "/api/cron?job=dispatch", "schedule": "*/5 * * * *" },
+    { "path": "/api/cron?job=campaigns", "schedule": "*/10 * * * *" },
+    { "path": "/api/cron?job=expire", "schedule": "15 2 * * *" }
+  ]
+}

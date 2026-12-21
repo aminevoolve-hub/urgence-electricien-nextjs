@@ -1,0 +1,23 @@
+{
+  "name": "loyalty-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-tenant, multi-branch digital loyalty platform (Supabase + Next.js + Expo)",
+  "scripts": {
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:push": "supabase db push",
+    "db:test": "bash scripts/test-db.sh",
+    "web:dev": "npm --prefix apps/web run dev",
+    "web:build": "npm --prefix apps/web run build",
+    "web:test": "npm --prefix apps/web test",
+    "web:e2e": "cd apps/web && node --env-file=.env.local scripts/e2e.mjs",
+    "mobile:start": "npm --prefix apps/mobile run start",
+    "mobile:typecheck": "npm --prefix apps/mobile run typecheck",
+    "seed:users": "cd apps/web && node --env-file=.env.local scripts/create-demo-users.mjs"
+  },
+  "devDependencies": {
+    "supabase": "^3.7.0"
+  }
+}
