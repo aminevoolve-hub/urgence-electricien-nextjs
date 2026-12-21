@@ -36,11 +36,22 @@ calling `/api/cron`.
 
 ## Database migrations
 
+On Vercel, migrations apply automatically: the project's build command is `npm run vercel-build`
+(`apps/web/vercel.json`), which runs `scripts/migrate.mjs` before `next build`. It uses
+`POSTGRES_URL_NON_POOLING` (set by the Vercel ↔ Supabase integration), applies each new file of
+`supabase/migrations` in its own transaction, records it in `supabase_migrations.schema_migrations` (the table the
+Supabase CLI uses) and runs on **production builds only** — previews never touch the database. A failed migration
+fails the build, so the live version stays up. `SEED_DEMO_DATA=true` also applies `seed.sql` once, when no
+organization exists (demo environments only).
+
+Manually, either way works and they can be mixed:
+
 ```bash
-npx supabase db push     # applies new files in supabase/migrations (never edit an applied migration)
+npx supabase db push                                        # Supabase CLI
+cd apps/web && node --env-file=.env.local scripts/migrate.mjs   # same script as the build
 ```
 
-Run `npm run db:test` before pushing a migration.
+Never edit an applied migration. Run `npm run db:test` before pushing a migration.
 
 ## Production security checklist
 

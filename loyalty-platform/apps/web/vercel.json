@@ -1,5 +1,4 @@
 {
-  "crons": [
-    { "path": "/api/cron?job=all", "schedule": "15 2 * * *" }
-  ]
+  "buildCommand": "npm run vercel-build",
+  "crons": [ { "path": "/api/cron?job=all", "schedule": "15 2 * * *" } ]
 }
