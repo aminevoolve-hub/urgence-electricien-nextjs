@@ -10,7 +10,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test src/lib/*.test.ts",
-    "seed:users": "node scripts/create-demo-users.mjs"
+    "seed:users": "node scripts/create-demo-users.mjs",
+    "db:migrate": "node scripts/migrate.mjs",
+    "vercel-build": "node scripts/migrate.mjs && next build"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -30,6 +32,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "postgres": "^3.4.11",
     "qrcode": "^1.5.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
