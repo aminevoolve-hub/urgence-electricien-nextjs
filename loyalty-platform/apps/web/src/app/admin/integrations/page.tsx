@@ -31,7 +31,7 @@ export default async function IntegrationsPage() {
         <div className="flex flex-col gap-6">
           <Card title="Nouvelle clé API">
             <ActionForm action={createApiKey} submitLabel="Générer">
-              <Field label="Nom"><Input name="name" placeholder="POS Maârif" required /></Field>
+              <Field label="Nom"><Input name="name" placeholder="POS O'Village" required /></Field>
               <Field label="Limiter à une succursale"><Select name="branch_id" defaultValue=""><option value="">Toutes</option>{(branches ?? []).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
             </ActionForm>
           </Card>

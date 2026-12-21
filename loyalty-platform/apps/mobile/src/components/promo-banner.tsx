@@ -9,7 +9,7 @@ import { Txt, radius } from "./ui";
 
 export function PromoBanner({ promo }: { promo: Promotion }) {
   const { theme } = useBrand();
-  const { locale, t } = useI18n();
+  const { locale, t, unit } = useI18n();
   return (
     <View style={{ width: 280, borderRadius: radius.md, overflow: "hidden", backgroundColor: theme.primary }}>
       {promo.banner_image_url ? (
@@ -21,7 +21,7 @@ export function PromoBanner({ promo }: { promo: Promotion }) {
           {promo.multiplier && Number(promo.multiplier) > 1 ? (
             <Txt variant="label" color={theme.accent}>×{Number(promo.multiplier)}</Txt>
           ) : promo.bonus_points ? (
-            <Txt variant="label" color={theme.accent}>+{promo.bonus_points} {t("common.pts")}</Txt>
+            <Txt variant="label" color={theme.accent}>+{promo.bonus_points} {unit(Number(promo.bonus_points))}</Txt>
           ) : null}
         </View>
         <Txt variant="heading" color={theme.onPrimary}>{pickI18n(promo.title_i18n, locale)}</Txt>

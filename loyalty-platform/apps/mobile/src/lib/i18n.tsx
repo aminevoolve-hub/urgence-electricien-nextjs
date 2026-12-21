@@ -65,6 +65,7 @@ const fr = {
   "home.lifetime": "{n} points gagnés au total",
   "home.nextReward": "Plus que {n} points pour « {reward} »",
   "home.allUnlocked": "Vous pouvez utiliser une récompense !",
+  "home.free": "Offert",
   "home.showCard": "Présenter ma carte",
   "home.latest": "Dernières activités",
   "home.rewards": "Récompenses",
@@ -178,7 +179,7 @@ const en: Dict = {
   "auth.resetTitle": "Reset password", "auth.resetBody": "We'll send you a code to choose a new password.", "auth.resetDone": "Password updated.", "auth.passwordRule": "At least 8 characters",
   "tabs.home": "Home", "tabs.card": "My card", "tabs.rewards": "Rewards", "tabs.branches": "Locations", "tabs.profile": "Profile",
   "home.hello": "Hello {name}", "home.balance": "Your points", "home.lifetime": "{n} points earned in total",
-  "home.nextReward": "{n} more points for “{reward}”", "home.allUnlocked": "You can use a reward!", "home.showCard": "Show my card",
+  "home.nextReward": "{n} more points for “{reward}”", "home.allUnlocked": "You can use a reward!", "home.free": "Free", "home.showCard": "Show my card",
   "home.latest": "Latest activity", "home.rewards": "Rewards", "home.nearby": "Near you", "home.offers": "Current offers",
   "home.noActivity": "No activity yet. Show your card at the till to earn points.", "home.rule": "{mad} = {pts} point", "home.rulePlural": "{mad} = {pts} points",
   "card.title": "My loyalty card", "card.instructions": "Show this code at the till in any of our locations.", "card.memberCode": "Member code",
@@ -225,7 +226,7 @@ const ar: Dict = {
   "auth.resetTitle": "إعادة تعيين كلمة المرور", "auth.resetBody": "سنرسل لك رمزًا لاختيار كلمة مرور جديدة.", "auth.resetDone": "تم تحديث كلمة المرور.", "auth.passwordRule": "8 أحرف على الأقل",
   "tabs.home": "الرئيسية", "tabs.card": "بطاقتي", "tabs.rewards": "المكافآت", "tabs.branches": "فروعنا", "tabs.profile": "حسابي",
   "home.hello": "مرحبًا {name}", "home.balance": "نقاطك", "home.lifetime": "{n} نقطة مكتسبة إجمالًا",
-  "home.nextReward": "تبقى {n} نقطة للحصول على «{reward}»", "home.allUnlocked": "يمكنك استعمال مكافأة!", "home.showCard": "عرض بطاقتي",
+  "home.nextReward": "تبقى {n} نقطة للحصول على «{reward}»", "home.allUnlocked": "يمكنك استعمال مكافأة!", "home.free": "مجاني", "home.showCard": "عرض بطاقتي",
   "home.latest": "آخر العمليات", "home.rewards": "المكافآت", "home.nearby": "بالقرب منك", "home.offers": "عروض حالية",
   "home.noActivity": "لا توجد عمليات بعد. اعرض بطاقتك عند الصندوق لربح النقاط.", "home.rule": "{mad} = {pts} نقطة", "home.rulePlural": "{mad} = {pts} نقاط",
   "card.title": "بطاقة الوفاء", "card.instructions": "اعرض هذا الرمز عند الصندوق في أي فرع.", "card.memberCode": "رمز العضو",
@@ -260,8 +261,72 @@ export type TKey = keyof typeof fr;
 const DICTS: Record<Locale, Dict> = { fr, en, ar };
 export const dictionaries = DICTS;
 
-export function translate(locale: Locale, key: TKey, vars?: Record<string, string | number>) {
-  let s = DICTS[locale][key] ?? fr[key] ?? key;
+/**
+ * How the organization earns (get_public_app_config → loyalty.earn_mode).
+ * "visit" is a stamp card (Quince: one stamp per purchase, five = a chocolate bar):
+ * the same keys then read "tampons" instead of "points". A ".one" variant is used when {n} is 1.
+ */
+export type EarnMode = "spend" | "visit";
+type Overrides = Partial<Record<TKey | `${TKey}.one`, string>>;
+const STAMPS: Record<Locale, Overrides> = {
+  fr: {
+    "auth.tagline": "Un tampon à chaque achat, dans toutes nos adresses.",
+    "home.balance": "Ma carte de fidélité",
+    "home.lifetime": "{n} tampons gagnés au total", "home.lifetime.one": "1 tampon gagné au total",
+    "home.nextReward": "Plus que {n} achats pour « {reward} »", "home.nextReward.one": "Plus qu'un achat pour « {reward} »",
+    "home.noActivity": "Aucun tampon pour l'instant. Présentez votre carte en caisse à chaque achat.",
+    "home.rule": "{pts} tampon par achat", "home.rulePlural": "{pts} tampons par achat",
+    "rewards.missing": "Encore {n} achats", "rewards.missing.one": "Encore 1 achat",
+    "rewards.howTo": "Choisissez une récompense puis présentez votre carte : le caissier la valide et vos tampons sont déduits.",
+    "history.title": "Historique des tampons", "profile.history": "Historique des tampons",
+    "history.type.expiry": "Tampons expirés", "prefs.points": "Tampons gagnés et utilisés",
+    "prefs.marketingHelp": "Sans ce consentement, vous ne recevez aucune offre promotionnelle. Les messages liés à votre carte restent actifs selon vos choix ci-dessus.",
+    "delete.body": "Votre demande sera traitée par notre équipe sous 30 jours. Vos données personnelles seront anonymisées et vos tampons perdus. Cette action est définitive.",
+  },
+  en: {
+    "auth.tagline": "A stamp with every purchase, at all our locations.",
+    "home.balance": "My loyalty card",
+    "home.lifetime": "{n} stamps earned in total", "home.lifetime.one": "1 stamp earned in total",
+    "home.nextReward": "{n} more purchases for “{reward}”", "home.nextReward.one": "One more purchase for “{reward}”",
+    "home.noActivity": "No stamps yet. Show your card at the till with every purchase.",
+    "home.rule": "{pts} stamp per purchase", "home.rulePlural": "{pts} stamps per purchase",
+    "rewards.missing": "{n} purchases to go", "rewards.missing.one": "1 purchase to go",
+    "rewards.howTo": "Choose a reward and show your card: the cashier confirms it and your stamps are deducted.",
+    "history.title": "Stamp history", "profile.history": "Stamp history",
+    "history.type.expiry": "Expired stamps", "prefs.points": "Stamps earned and used",
+    "prefs.marketingHelp": "Without this consent you receive no promotional offers. Messages about your card follow your choices above.",
+    "delete.body": "Your request will be processed by our team within 30 days. Your personal data will be anonymised and your stamps lost. This cannot be undone.",
+  },
+  ar: {
+    "auth.tagline": "طابع مع كل شراء، في جميع فروعنا.",
+    "home.balance": "بطاقة الوفاء",
+    "home.lifetime": "{n} طوابع مكتسبة إجمالًا", "home.lifetime.one": "طابع واحد مكتسب إجمالًا",
+    "home.nextReward": "تبقّى {n} مشتريات للحصول على « {reward} »", "home.nextReward.one": "تبقّى شراء واحد للحصول على « {reward} »",
+    "home.noActivity": "لا توجد طوابع بعد. اعرض بطاقتك عند الصندوق مع كل شراء.",
+    "home.rule": "{pts} طابع لكل شراء", "home.rulePlural": "{pts} طوابع لكل شراء",
+    "rewards.missing": "تبقّى {n} مشتريات", "rewards.missing.one": "تبقّى شراء واحد",
+    "rewards.howTo": "اختر مكافأة واعرض بطاقتك: يؤكدها أمين الصندوق وتُخصم طوابعك.",
+    "history.title": "سجل الطوابع", "profile.history": "سجل الطوابع",
+    "history.type.expiry": "طوابع منتهية", "prefs.points": "الطوابع المكتسبة والمستعملة",
+    "delete.body": "ستعالج طلبك خلال 30 يومًا. سيتم إخفاء هوية بياناتك الشخصية وفقدان طوابعك. هذا الإجراء نهائي.",
+  },
+};
+
+const UNITS: Record<EarnMode, Record<Locale, [one: string, many: string]>> = {
+  spend: { fr: ["point", "points"], en: ["point", "points"], ar: ["نقطة", "نقاط"] },
+  visit: { fr: ["tampon", "tampons"], en: ["stamp", "stamps"], ar: ["طابع", "طوابع"] },
+};
+
+/** "1 tampon", "3 tampons", "12 points"… */
+export function unitWord(locale: Locale, n: number, mode: EarnMode = "spend") {
+  const [one, many] = UNITS[mode][locale];
+  return Math.abs(n) === 1 ? one : many;
+}
+
+export function translate(locale: Locale, key: TKey, vars?: Record<string, string | number>, mode: EarnMode = "spend") {
+  const o = mode === "visit" ? STAMPS[locale] : null;
+  const single = vars && String(vars.n ?? "") === "1";
+  let s = (o && ((single && o[`${key}.one`]) || o[key])) || DICTS[locale][key] || fr[key] || key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
   return s;
 }
@@ -276,6 +341,10 @@ type Ctx = {
   rtl: boolean;
   setLocale: (l: Locale) => void;
   t: (key: TKey, vars?: Record<string, string | number>) => string;
+  /** Unit word for a count in the organization's earning mode. */
+  unit: (n: number) => string;
+  earnMode: EarnMode;
+  setEarnMode: (m: EarnMode) => void;
 };
 
 const I18nContext = createContext<Ctx | null>(null);
@@ -287,6 +356,7 @@ I18nManager.allowRTL(false);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(deviceLocale);
+  const [earnMode, setEarnMode] = useState<EarnMode>("spend");
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then((v) => {
@@ -303,8 +373,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     locale,
     rtl: locale === "ar",
     setLocale,
-    t: (key, vars) => translate(locale, key, vars),
-  }), [locale, setLocale]);
+    t: (key, vars) => translate(locale, key, vars, earnMode),
+    unit: (n) => unitWord(locale, n, earnMode),
+    earnMode,
+    setEarnMode,
+  }), [locale, setLocale, earnMode]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
