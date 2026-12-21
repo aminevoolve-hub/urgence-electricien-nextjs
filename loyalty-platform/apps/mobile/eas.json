@@ -1,5 +1,8 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
   "build": {
     "development": {
       "developmentClient": true,
@@ -9,17 +12,36 @@
     "preview": {
       "distribution": "internal",
       "environment": "preview",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://qolhwihajdcsjxpczirc.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvbGh3aWhhamRjc2p4cGN6aXJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NDc1ODksImV4cCI6MjExMzQyMzU4OX0.an6EXBaOsrSOB0UrAybJ6F-3muYkHzya1oe5XdwNSRs",
+        "EXPO_PUBLIC_ORG_SLUG": "quince",
+        "EXPO_PUBLIC_ENABLE_PHONE_OTP": "false"
+      }
     },
     "production": {
       "environment": "production",
       "autoIncrement": true,
-      "android": { "buildType": "app-bundle" }
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://qolhwihajdcsjxpczirc.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvbGh3aWhhamRjc2p4cGN6aXJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NDc1ODksImV4cCI6MjExMzQyMzU4OX0.an6EXBaOsrSOB0UrAybJ6F-3muYkHzya1oe5XdwNSRs",
+        "EXPO_PUBLIC_ORG_SLUG": "quince",
+        "EXPO_PUBLIC_ENABLE_PHONE_OTP": "false"
+      }
     }
   },
   "submit": {
     "production": {
-      "android": { "track": "internal", "releaseStatus": "draft" },
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
       "ios": {}
     }
   }
