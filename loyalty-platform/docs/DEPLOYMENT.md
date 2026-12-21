@@ -42,7 +42,10 @@ On Vercel, migrations apply automatically: the project's build command is `npm r
 `supabase/migrations` in its own transaction, records it in `supabase_migrations.schema_migrations` (the table the
 Supabase CLI uses) and runs on **production builds only** — previews never touch the database. A failed migration
 fails the build, so the live version stays up. `SEED_DEMO_DATA=true` also applies `seed.sql` once, when no
-organization exists (demo environments only).
+organization exists (demo environments only). To start a demo over, add `RESET_DEMO_DATA=<any new tag>` next to it:
+the next production build deletes the `quince` organization with all its data and every `@demo.local` /
+`@staff.invalid` account, then seeds again. Each tag runs once (it is recorded like a migration). Never set it on a
+real tenant.
 
 Manually, either way works and they can be mixed:
 

@@ -65,9 +65,40 @@ try {
   }
   console.log(`[migrate] ${count} migration(s) applied, ${applied.size} already present.`);
 
+  // One-shot demo reset: RESET_DEMO_DATA=<tag> wipes the "quince" demo organization and the
+  // demo accounts (@demo.local, @staff.invalid) once, then the seed below runs again. The tag is
+  // recorded, so later builds with the same value do nothing. Never set this on a real tenant.
+  const resetTag = process.env.RESET_DEMO_DATA;
+  let reseed = false;
+  if (resetTag && process.env.SEED_DEMO_DATA === "true") {
+    const version = `demo-reset-${resetTag}`;
+    const [done] = await sql`select 1 from supabase_migrations.schema_migrations where version = ${version}`;
+    if (done) {
+      console.log(`[migrate] demo reset "${resetTag}" already done, skipped.`);
+    } else {
+      console.log(`[migrate] resetting demo data ("${resetTag}")`);
+      await sql.begin(async (tx) => {
+        await tx`alter table public.points_ledger disable trigger points_ledger_append_only`;
+        await tx`alter table public.audit_logs disable trigger audit_logs_append_only`;
+        const org = tx`select id from public.organizations where slug = 'quince'`;
+        await tx`delete from public.reward_redemptions where organization_id in (${org})`;
+        await tx`delete from public.points_lots where organization_id in (${org})`;
+        await tx`delete from public.points_ledger where organization_id in (${org})`;
+        await tx`delete from public.loyalty_transactions where organization_id in (${org})`;
+        await tx`delete from public.audit_logs where organization_id in (${org})`;
+        await tx`delete from public.organizations where slug = 'quince'`;
+        await tx`delete from auth.users where email like '%@demo.local' or email like '%@staff.invalid'`;
+        await tx`alter table public.points_ledger enable trigger points_ledger_append_only`;
+        await tx`alter table public.audit_logs enable trigger audit_logs_append_only`;
+        await tx`insert into supabase_migrations.schema_migrations (version, name) values (${version}, 'demo_reset')`;
+      });
+      reseed = true;
+    }
+  }
+
   if (process.env.SEED_DEMO_DATA === "true") {
     const [{ n }] = await sql`select count(*)::int as n from public.organizations`;
-    if (n === 0) {
+    if (n === 0 || reseed) {
       console.log("[migrate] applying demo seed (supabase/seed.sql)");
       const seed = await readFile(path.join(supabaseDir, "seed.sql"), "utf8");
       await sql.begin((tx) => tx.unsafe(seed));
