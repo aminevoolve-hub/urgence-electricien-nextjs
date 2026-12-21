@@ -78,9 +78,8 @@ export default function Home() {
         <Button
           title={t("home.showCard")}
           onPress={() => router.navigate("/card")}
-          icon={<QrCode color={theme.primary} size={18} />}
-          style={{ backgroundColor: theme.onPrimary }}
-          variant="secondary"
+          icon={<QrCode color={theme.onAccent} size={18} />}
+          variant="accent"
         />
       </View>
 

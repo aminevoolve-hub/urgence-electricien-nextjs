@@ -15,7 +15,7 @@ export function BranchCard({ branch, distanceKm, onPress }: { branch: Branch; di
   return (
     <Card onPress={onPress}>
       <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
-        <MapPin color={theme.accent} size={22} />
+        <MapPin color={theme.primary} size={22} />
         <View style={{ flex: 1, gap: 3 }}>
           <Txt variant="heading">{branch.name}</Txt>
           <Txt variant="caption">{[branch.address_line, branch.city].filter(Boolean).join(", ")}</Txt>

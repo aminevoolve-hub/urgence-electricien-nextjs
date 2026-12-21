@@ -2,7 +2,7 @@ import { Link, router } from "expo-router";
 import { useState } from "react";
 import { Linking } from "react-native";
 import { AuthShell } from "@/components/auth-shell";
-import { Button, Field, Notice, ToggleRow, Txt } from "@/components/ui";
+import { Button, family, Field, Notice, ToggleRow, Txt } from "@/components/ui";
 import { useBrand } from "@/lib/brand";
 import { config } from "@/lib/config";
 import { errorMessage } from "@/lib/errors";
@@ -10,7 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
 
 export default function SignUp() {
-  const { t, locale } = useI18n();
+  const { t, locale, rtl } = useI18n();
   const { config: app } = useBrand();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -62,7 +62,7 @@ export default function SignUp() {
       {app?.branding.terms_url ? <Button variant="ghost" title={t("profile.terms")} onPress={() => Linking.openURL(app.branding.terms_url!)} /> : null}
       {app?.branding.privacy_url ? <Button variant="ghost" title={t("profile.privacy")} onPress={() => Linking.openURL(app.branding.privacy_url!)} /> : null}
       <Txt variant="caption" align="center">
-        {t("auth.haveAccount")} <Link href="/sign-in" replace style={{ fontWeight: "600" }}>{t("auth.signIn")}</Link>
+        {t("auth.haveAccount")} <Link href="/sign-in" replace style={{ fontFamily: family("600", rtl) }}>{t("auth.signIn")}</Link>
       </Txt>
     </AuthShell>
   );

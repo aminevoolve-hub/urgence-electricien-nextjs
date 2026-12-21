@@ -6,8 +6,8 @@ export function cx(...c: (string | false | null | undefined)[]) {
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent";
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:opacity-90 shadow-sm",
-  accent: "bg-accent text-white hover:opacity-90 shadow-sm",
+  primary: "bg-brand text-on-brand hover:opacity-90 shadow-sm",
+  accent: "bg-accent text-on-accent hover:brightness-105 shadow-sm",
   secondary: "bg-surface text-ink border border-line hover:border-accent",
   ghost: "text-ink hover:bg-black/5",
   danger: "bg-danger text-white hover:opacity-90",
@@ -18,7 +18,7 @@ export function Button({ variant = "primary", className, size = "md", ...p }: Bu
     <button
       {...p}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition disabled:opacity-50 disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center gap-2 rounded-full font-medium transition disabled:opacity-50 disabled:cursor-not-allowed",
         size === "sm" ? "h-8 px-3 text-sm" : size === "lg" ? "h-14 px-6 text-lg" : "h-10 px-4 text-sm",
         variants[variant], className,
       )}
@@ -28,10 +28,10 @@ export function Button({ variant = "primary", className, size = "md", ...p }: Bu
 
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
   return (
-    <section className={cx("rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,.03)]", className)}>
+    <section className={cx("rounded-[22px] border border-line bg-surface p-5 shadow-[0_2px_6px_rgba(42,4,20,.04)]", className)}>
       {(title || action) && (
         <header className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2 className="text-lg font-semibold">{title}</h2>}
+          {title && <h2 className="text-lg">{title}</h2>}
           {action}
         </header>
       )}
@@ -50,7 +50,7 @@ export function Field({ label, hint, children, className }: { label: string; hin
   );
 }
 
-const inputCls = "h-10 w-full rounded-xl border border-line bg-white px-3 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20";
+const inputCls = "h-10 w-full rounded-xl border border-line bg-white px-3 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15";
 export function Input(p: ComponentProps<"input">) {
   return <input {...p} className={cx(inputCls, p.className)} />;
 }

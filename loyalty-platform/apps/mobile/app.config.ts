@@ -29,7 +29,7 @@ const config: ExpoConfig = {
   android: {
     package: bundleId,
     adaptiveIcon: {
-      backgroundColor: env.APP_PRIMARY_COLOR ?? "#2F2A24",
+      backgroundColor: env.APP_PRIMARY_COLOR ?? "#640A35",
       foregroundImage: "./assets/images/android-icon-foreground.png",
       backgroundImage: "./assets/images/android-icon-background.png",
       monochromeImage: "./assets/images/android-icon-monochrome.png",
@@ -44,8 +44,8 @@ const config: ExpoConfig = {
     "expo-router",
     "expo-secure-store",
     "expo-localization",
-    ["expo-splash-screen", { backgroundColor: env.APP_BACKGROUND_COLOR ?? "#F6F1EA", image: "./assets/images/splash-icon.png", imageWidth: 96 }],
-    ["expo-notifications", { color: env.APP_PRIMARY_COLOR ?? "#2F2A24" }],
+    ["expo-splash-screen", { backgroundColor: env.APP_BACKGROUND_COLOR ?? "#F7F3E0", image: "./assets/images/splash-icon.png", imageWidth: 120 }],
+    ["expo-notifications", { color: env.APP_PRIMARY_COLOR ?? "#640A35" }],
     ["expo-location", { locationWhenInUsePermission: "Votre position sert uniquement à afficher les établissements les plus proches." }],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },

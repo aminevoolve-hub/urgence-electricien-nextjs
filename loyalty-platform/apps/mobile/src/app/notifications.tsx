@@ -25,10 +25,10 @@ export default function NotificationsScreen() {
   return (
     <Screen edges={["bottom"]} refreshing={notifs.refreshing} onRefresh={notifs.refresh}>
       {notifs.data.length === 0 ? <Empty text={t("notif.empty")} /> : notifs.data.map((n) => (
-        <Card key={n.id} style={!n.read_at ? { borderColor: theme.accent } : undefined}>
+        <Card key={n.id} style={!n.read_at ? { borderColor: theme.primary + "66" } : undefined}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
             <Txt style={{ fontWeight: "600", flex: 1 }}>{n.title}</Txt>
-            {!n.read_at ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.accent, marginTop: 6 }} /> : null}
+            {!n.read_at ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.primary, marginTop: 6 }} /> : null}
           </View>
           <Txt>{n.body}</Txt>
           <Txt variant="caption">{formatDate(n.created_at, locale)}</Txt>

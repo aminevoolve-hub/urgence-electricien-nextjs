@@ -1,27 +1,46 @@
 import type { ReactNode } from "react";
 import {
-  ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View,
+  ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { useBrand } from "@/lib/brand";
 import { useI18n } from "@/lib/i18n";
 
-export const serif = Platform.select({ ios: "Georgia", android: "serif", default: "Georgia, serif" });
-export const radius = { sm: 10, md: 16, lg: 24 };
+/** Quince type families (loaded in app/_layout.tsx). Custom fonts never take fontWeight: pick the file instead. */
+export const fonts = {
+  display: "Anton_400Regular",
+  body: "Jost_400Regular",
+  medium: "Jost_500Medium",
+  semibold: "Jost_600SemiBold",
+  type: "SpecialElite_400Regular",
+  hand: "CaveatBrush_400Regular",
+  arabic: "ReadexPro_400Regular",
+  arabicBold: "ReadexPro_700Bold",
+};
+/** Kept for older imports: the display face. */
+export const serif = fonts.display;
+export const radius = { sm: 14, md: 22, lg: 28 };
+
+/** Family for a weight, in Latin (Jost) or Arabic (Readex Pro). */
+export function family(weight: TextStyle["fontWeight"] | undefined, rtl: boolean) {
+  const w = Number(weight === "bold" ? 700 : weight === "normal" || weight == null ? 400 : weight);
+  if (rtl) return w >= 600 ? fonts.arabicBold : fonts.arabic;
+  return w >= 600 ? fonts.semibold : w >= 500 ? fonts.medium : fonts.body;
+}
 
 /** Screen container: safe area, brand background and per-locale layout direction (RTL for Arabic). */
 export function Screen({
-  children, scroll = true, refreshing, onRefresh, edges = ["top"], padded = true, style,
+  children, scroll = true, refreshing, onRefresh, edges = ["top"], padded = true, style, background,
 }: {
   children: ReactNode; scroll?: boolean; refreshing?: boolean; onRefresh?: () => void;
-  edges?: Edge[]; padded?: boolean; style?: StyleProp<ViewStyle>;
+  edges?: Edge[]; padded?: boolean; style?: StyleProp<ViewStyle>; background?: string;
 }) {
   const { theme } = useBrand();
   const { rtl } = useI18n();
   const inner = [padded && { padding: 20, paddingBottom: 40 }, { gap: 16 }, style];
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: theme.background, direction: rtl ? "rtl" : "ltr" }}>
+    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: background ?? theme.background, direction: rtl ? "rtl" : "ltr" }}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={inner}
@@ -47,14 +66,25 @@ export function Txt({
 }) {
   const { theme } = useBrand();
   const { rtl } = useI18n();
+  // Anton is Latin-only and shouts in capitals; Arabic headings use Readex Pro bold instead.
+  const head = (size: number, line: number): TextStyle => rtl
+    ? { fontFamily: fonts.arabicBold, fontSize: size * 0.85, lineHeight: line * 1.05 }
+    : { fontFamily: fonts.display, fontSize: size, lineHeight: line, textTransform: "uppercase", letterSpacing: 0.2 };
   const base: Record<TxtVariant, TextStyle> = {
-    display: { fontFamily: serif, fontSize: 34, lineHeight: 40, fontWeight: "600" },
-    title: { fontFamily: serif, fontSize: 24, lineHeight: 30, fontWeight: "600" },
-    heading: { fontSize: 17, lineHeight: 22, fontWeight: "600" },
-    body: { fontSize: 15, lineHeight: 21 },
-    caption: { fontSize: 13, lineHeight: 18, color: theme.muted },
-    label: { fontSize: 12, lineHeight: 16, fontWeight: "600", letterSpacing: 0.6, textTransform: "uppercase", color: theme.muted },
+    display: head(36, 40),
+    title: head(26, 30),
+    heading: { fontFamily: family("600", rtl), fontSize: 17, lineHeight: 22 },
+    body: { fontFamily: family("400", rtl), fontSize: 15, lineHeight: 22 },
+    caption: { fontFamily: family("400", rtl), fontSize: 13, lineHeight: 18, color: theme.muted },
+    label: rtl
+      ? { fontFamily: fonts.arabicBold, fontSize: 12, lineHeight: 16, color: theme.muted }
+      : { fontFamily: fonts.type, fontSize: 12, lineHeight: 16, letterSpacing: 1, textTransform: "uppercase", color: theme.muted },
   };
+  // Callers may still pass fontWeight: turn it into the matching font file.
+  const flat = StyleSheet.flatten(style) ?? {};
+  const { fontWeight, ...rest } = flat;
+  const weighted = fontWeight && (variant === "body" || variant === "caption" || variant === "heading")
+    ? { fontFamily: family(fontWeight, rtl) } : null;
   return (
     <Text
       numberOfLines={numberOfLines}
@@ -62,7 +92,8 @@ export function Txt({
         { color: theme.text, textAlign: align ?? (rtl ? "right" : "left"), writingDirection: rtl ? "rtl" : "ltr" },
         base[variant],
         color ? { color } : null,
-        style,
+        rest,
+        weighted,
       ]}
     >
       {children}
@@ -84,12 +115,15 @@ export function Card({ children, style, onPress }: { children: ReactNode; style?
 export function Button({
   title, onPress, variant = "primary", loading, disabled, icon, style,
 }: {
-  title: string; onPress: () => void; variant?: "primary" | "secondary" | "ghost" | "danger";
+  title: string; onPress: () => void; variant?: "primary" | "secondary" | "ghost" | "danger" | "accent" | "inverse";
   loading?: boolean; disabled?: boolean; icon?: ReactNode; style?: StyleProp<ViewStyle>;
 }) {
   const { theme } = useBrand();
-  const bg = { primary: theme.primary, secondary: theme.surface, ghost: "transparent", danger: theme.danger }[variant];
-  const fg = { primary: theme.onPrimary, secondary: theme.text, ghost: theme.primary, danger: "#FFFFFF" }[variant];
+  const { rtl } = useI18n();
+  // accent: the yellow call-to-action; inverse: an outline for use on the primary colour.
+  const bg = { primary: theme.primary, secondary: theme.surface, ghost: "transparent", danger: theme.danger, accent: theme.accent, inverse: "transparent" }[variant];
+  const fg = { primary: theme.onPrimary, secondary: theme.text, ghost: theme.primary, danger: "#FFFFFF", accent: theme.onAccent, inverse: theme.onPrimary }[variant];
+  const outline = variant === "secondary" ? theme.text : variant === "inverse" ? theme.onPrimary : null;
   const off = disabled || loading;
   return (
     <Pressable
@@ -99,15 +133,15 @@ export function Button({
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       style={({ pressed }) => [
         {
-          minHeight: 50, borderRadius: radius.sm, paddingHorizontal: 18, alignItems: "center", justifyContent: "center",
+          minHeight: 52, borderRadius: 999, paddingHorizontal: 22, alignItems: "center", justifyContent: "center",
           flexDirection: "row", gap: 8, backgroundColor: bg, opacity: off ? 0.5 : pressed ? 0.85 : 1,
-          borderWidth: variant === "secondary" ? 1 : 0, borderColor: theme.border,
+          borderWidth: outline ? 1.5 : 0, borderColor: outline ?? "transparent",
         },
         style,
       ]}
     >
       {loading ? <ActivityIndicator color={fg} /> : icon}
-      <Text style={{ color: fg, fontSize: 16, fontWeight: "600" }}>{title}</Text>
+      <Text style={{ color: fg, fontSize: 16, fontFamily: family("600", rtl), letterSpacing: rtl ? 0 : 0.2, textAlign: "center", flexShrink: 1 }}>{title}</Text>
     </Pressable>
   );
 }
@@ -123,8 +157,8 @@ export function Field({ label, hint, error, ...props }: TextInputProps & { label
         {...props}
         accessibilityLabel={label}
         style={[{
-          minHeight: 50, borderRadius: radius.sm, borderWidth: 1, borderColor: error ? theme.danger : theme.border,
-          backgroundColor: theme.surface, paddingHorizontal: 14, fontSize: 16, color: theme.text,
+          minHeight: 52, borderRadius: radius.sm, borderWidth: 1, borderColor: error ? theme.danger : theme.border,
+          backgroundColor: theme.surface, paddingHorizontal: 16, fontSize: 16, color: theme.text, fontFamily: family("400", rtl),
           textAlign: rtl ? "right" : "left",
         }, props.style]}
       />
@@ -145,10 +179,12 @@ export function Notice({ children, tone = "info" }: { children: ReactNode; tone?
 
 export function Badge({ label, tone = "neutral" }: { label: string; tone?: "neutral" | "success" | "accent" | "danger" }) {
   const { theme } = useBrand();
-  const color = { neutral: theme.muted, success: theme.success, accent: theme.accent, danger: theme.danger }[tone];
+  // The accent (Quince yellow) is too light for text on crème: it is used as a solid chip with ink text instead.
+  const solid = tone === "accent";
+  const color = { neutral: theme.muted, success: theme.success, accent: theme.onAccent, danger: theme.danger }[tone];
   return (
-    <View style={{ alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: color + "1F" }}>
-      <Text style={{ color, fontSize: 12, fontWeight: "600" }}>{label}</Text>
+    <View style={{ alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: solid ? theme.accent : color + "1F" }}>
+      <Text style={{ color, fontSize: 12, fontFamily: fonts.semibold }}>{label}</Text>
     </View>
   );
 }
@@ -157,10 +193,10 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
   const { theme } = useBrand();
   return (
     <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 8 }}>
-      <Txt variant="heading">{title}</Txt>
+      <Txt variant="title" style={{ fontSize: 21, lineHeight: 26 }}>{title}</Txt>
       {action && onAction ? (
         <Pressable onPress={onAction} hitSlop={10} accessibilityRole="link">
-          <Text style={{ color: theme.primary, fontWeight: "600" }}>{action}</Text>
+          <Text style={{ color: theme.primary, fontFamily: fonts.semibold }}>{action}</Text>
         </Pressable>
       ) : null}
     </View>

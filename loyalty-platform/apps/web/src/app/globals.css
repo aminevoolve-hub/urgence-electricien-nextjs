@@ -1,39 +1,52 @@
 @import "tailwindcss";
 
 /* Brand colours are injected at runtime from organization_settings
-   (see app/layout.tsx → BrandStyle). These are only fallbacks. */
+   (see app/layout.tsx). These fallbacks are the Quince palette from quince.ma. */
 :root {
-  --brand: #2f2a24;
-  --brand-accent: #b08d57;
-  --brand-bg: #f6f1ea;
-  --ink: #1d1a17;
-  --muted: #6f665d;
-  --line: #e6ddd1;
-  --surface: #fffdf9;
-  --success: #2f7d4f;
-  --danger: #b3412e;
-  --warning: #a8741a;
+  --brand: #640a35;        /* prune */
+  --brand-accent: #f2c14e; /* jaune */
+  --brand-bg: #f7f3e0;     /* crème */
+  --on-brand: #f7f3e0;
+  --on-accent: #2a0414;
+  --ink: #2a0414;          /* nuit */
+  --muted: #74505c;
+  --line: #e7dcc4;
+  --surface: #fffcf1;
+  --raspberry: #e8456b;    /* framboise */
+  --pistachio: #b7c48f;
+  --success: #2e7a4b;
+  --danger: #b3263f;
+  --warning: #9a6a00;
 }
 
 @theme inline {
   --color-brand: var(--brand);
   --color-accent: var(--brand-accent);
+  --color-on-brand: var(--on-brand);
+  --color-on-accent: var(--on-accent);
   --color-canvas: var(--brand-bg);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-surface: var(--surface);
+  --color-raspberry: var(--raspberry);
+  --color-pistachio: var(--pistachio);
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), ui-serif, Georgia, serif;
+  --font-sans: var(--font-body), "Futura", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), Impact, "Arial Narrow", sans-serif;
+  --font-type: var(--font-typewriter), "Courier New", monospace;
+  --font-hand: var(--font-handwritten), cursive;
 }
 
 html { background: var(--brand-bg); color: var(--ink); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
-:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
+/* Anton is a condensed display face: set in capitals with a hair of tracking, never bold. */
+h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.05; }
+:lang(ar), [dir="rtl"] { font-family: var(--font-arabic), var(--font-sans); }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] .font-display { font-family: var(--font-arabic), var(--font-display); font-weight: 700; text-transform: none; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .tabular { font-variant-numeric: tabular-nums; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

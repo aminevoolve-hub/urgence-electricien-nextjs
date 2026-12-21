@@ -35,6 +35,26 @@ For EAS builds, put the same variables in EAS environment variables
 (`npx eas-cli@latest env:create --environment production …`) or in `eas.json` `env`; the `EXPO_PUBLIC_*` values
 are embedded in the bundle (they are public by design).
 
+## Brand (quince.ma)
+
+The app follows Quince's identity from quince.ma:
+
+- **Colours** come from `organization_settings` at runtime: plum `#640A35` (primary), yellow `#F2C14E` (accent) and crème `#F7F3E0` (background). `buildTheme` in `src/lib/brand.tsx` derives ink, muted text and hairlines from them, so every pair meets WCAG AA.
+- **Fonts** are bundled and loaded in `src/app/_layout.tsx`:
+  - Anton for headings, in capitals.
+  - Jost for text.
+  - Special Elite for small labels.
+  - Caveat Brush for the sticker line.
+  - Readex Pro for Arabic.
+
+  Weights map to font files through `family()` in `src/components/ui.tsx`. Don't set `fontWeight` on raw `<Text>`.
+- **Artwork:**
+  - The logotype and symbol in `src/components/logo.tsx` are vector paths from the quince.ma brand files.
+  - The cat mascot is `assets/images/cat-cup.png`.
+  - The app icon, splash, favicon and Android adaptive icons are rendered from the same symbol.
+
+  A different organization's build replaces these files.
+
 ## Development
 
 ```bash
