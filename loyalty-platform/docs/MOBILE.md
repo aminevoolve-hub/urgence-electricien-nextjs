@@ -116,3 +116,11 @@ The script drives the web build of the app in a mobile-sized browser against the
 the e-mail code, QR card, points awarded by a cashier appearing in the app, rewards, branches, notifications,
 consent, Arabic RTL, security checks, deletion request, password recovery (29 checks). Test on real Android and iOS
 devices before each store release (camera brightness, push, maps, RTL).
+
+## Web preview on Vercel
+
+The same app is exported for the web (`apps/mobile/vercel.json`: `npx expo export -p web` → `dist/`) and deployed
+as the Vercel project `quince-rewards-app` (Root Directory `loyalty-platform/apps/mobile`). It is a convenient way
+to demo or test the customer journey in a browser; maps, push notifications and the camera need the native build.
+Its `EXPO_PUBLIC_*` variables are set on that Vercel project. Native builds read the same public values from
+`eas.json` (`preview` and `production` profiles) — only the Supabase URL and the public anon key, never a secret.
