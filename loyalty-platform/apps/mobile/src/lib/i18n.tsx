@@ -24,6 +24,7 @@ const fr = {
   "common.optional": "facultatif",
 
   "auth.tagline": "Gagnez des points à chaque visite, dans tous nos établissements.",
+  "auth.headline": "Chaque tasse compte.",
   "auth.signIn": "Se connecter",
   "auth.signUp": "Créer un compte",
   "auth.email": "E-mail",
@@ -165,6 +166,7 @@ const en: Dict = {
   "common.continue": "Continue", "common.cancel": "Cancel", "common.save": "Save", "common.saved": "Saved", "common.retry": "Retry",
   "common.points": "points", "common.pts": "pts", "common.seeAll": "See all", "common.loading": "Loading…", "common.close": "Close", "common.optional": "optional",
   "auth.tagline": "Earn points on every visit, at all our locations.",
+  "auth.headline": "Every cup counts.",
   "auth.signIn": "Sign in", "auth.signUp": "Create account", "auth.email": "Email", "auth.password": "Password", "auth.newPassword": "New password",
   "auth.fullName": "Full name", "auth.phone": "Phone", "auth.phoneHint": "e.g. 06 12 34 56 78", "auth.forgot": "Forgot password?",
   "auth.noAccount": "Not a member yet?", "auth.haveAccount": "Already a member?",
@@ -211,6 +213,7 @@ const ar: Dict = {
   "common.continue": "متابعة", "common.cancel": "إلغاء", "common.save": "حفظ", "common.saved": "تم الحفظ", "common.retry": "إعادة المحاولة",
   "common.points": "نقاط", "common.pts": "نقطة", "common.seeAll": "عرض الكل", "common.loading": "جارٍ التحميل…", "common.close": "إغلاق", "common.optional": "اختياري",
   "auth.tagline": "اربح نقاطًا في كل زيارة، في جميع فروعنا.",
+  "auth.headline": "كل فنجان يُحتسب.",
   "auth.signIn": "تسجيل الدخول", "auth.signUp": "إنشاء حساب", "auth.email": "البريد الإلكتروني", "auth.password": "كلمة المرور", "auth.newPassword": "كلمة مرور جديدة",
   "auth.fullName": "الاسم الكامل", "auth.phone": "الهاتف", "auth.phoneHint": "مثال: 06 12 34 56 78", "auth.forgot": "نسيت كلمة المرور؟",
   "auth.noAccount": "لست عضوًا بعد؟", "auth.haveAccount": "لديك حساب؟",

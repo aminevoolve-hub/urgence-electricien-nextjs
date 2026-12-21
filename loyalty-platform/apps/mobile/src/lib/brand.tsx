@@ -35,7 +35,7 @@ export type AppConfig = {
 };
 
 export type Theme = {
-  primary: string; onPrimary: string; accent: string; background: string; surface: string;
+  primary: string; onPrimary: string; accent: string; onAccent: string; background: string; surface: string;
   text: string; muted: string; border: string; success: string; danger: string;
 };
 
@@ -49,23 +49,35 @@ function luminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Neutral defaults used until the organization's branding has loaded. */
+function mix(a: string, b: string, t: number) {
+  const ch = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+  return "#" + [1, 3, 5].map((i) => Math.round(ch(a, i) * t + ch(b, i) * (1 - t)).toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Derives the full palette from the organization's three colours: ink, muted
+ * text and hairlines are tinted with the primary so they belong to the brand
+ * (Quince: nuit #2A0414 on crème #F7F3E0) instead of a generic grey.
+ * Defaults (used before the config has loaded) are Quince's own.
+ */
 export function buildTheme(b?: AppConfig["branding"] | null): Theme {
-  const primary = b?.primary_color && HEX.test(b.primary_color) ? b.primary_color : "#1F2937";
-  const accent = b?.secondary_color && HEX.test(b.secondary_color) ? b.secondary_color : "#B08D57";
-  const background = b?.background_color && HEX.test(b.background_color) ? b.background_color : "#F7F5F2";
+  const primary = b?.primary_color && HEX.test(b.primary_color) ? b.primary_color : "#640A35";
+  const accent = b?.secondary_color && HEX.test(b.secondary_color) ? b.secondary_color : "#F2C14E";
+  const background = b?.background_color && HEX.test(b.background_color) ? b.background_color : "#F7F3E0";
   const dark = luminance(background) < 0.25;
+  const text = dark ? mix(background, "#FFFFFF", 0.08) : mix(primary, "#000000", 0.42);
   return {
     primary,
-    onPrimary: luminance(primary) > 0.5 ? "#111111" : "#FFFFFF",
+    onPrimary: luminance(primary) > 0.4 ? text : dark ? "#FFFFFF" : background,
     accent,
+    onAccent: luminance(accent) > 0.4 ? mix(primary, "#000000", 0.42) : "#FFFFFF",
     background,
-    surface: dark ? "#1E1E1E" : "#FFFFFF",
-    text: dark ? "#F5F5F5" : "#1C1917",
-    muted: dark ? "#A8A29E" : "#78716C",
-    border: dark ? "#333333" : "#E7E1D8",
-    success: "#15803D",
-    danger: "#B91C1C",
+    surface: dark ? mix(background, "#FFFFFF", 0.9) : mix(background, "#FFFFFF", 0.35),
+    text,
+    muted: mix(text, background, 0.68),
+    border: dark ? mix(background, "#FFFFFF", 0.8) : mix(primary, background, 0.12),
+    success: dark ? "#4ADE80" : "#3F6212",
+    danger: dark ? "#F87171" : "#B4233C",
   };
 }
 

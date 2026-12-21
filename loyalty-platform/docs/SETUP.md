@@ -107,7 +107,7 @@ returning id;   -- keep this id
 insert into public.organization_settings (organization_id, app_name, primary_color, secondary_color, background_color,
   support_email, support_phone, privacy_url, terms_url,
   mad_per_point, points_per_step, min_purchase_mad, points_expiry_months, welcome_bonus_points)
-values ('<org-id>', 'Quince Rewards', '#2F2A24', '#B08D57', '#F6F1EA',
+values ('<org-id>', 'Quince Rewards', '#640A35', '#F2C14E', '#F7F3E0',
   'contact@quince.ma', '+212…', 'https://quince.ma/confidentialite', 'https://quince.ma/conditions',
   10, 1, 20, 12, 10);
 ```

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BarChart3, Building2, Cog, FileClock, Gift, LayoutDashboard, LogOut, Megaphone, Plug, Receipt, ScanLine, Sparkles, Users, UserCog } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { getBrand } from "@/lib/brand";
+import { Logotype } from "@/components/logo";
 
 const NAV = [
   { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, perm: "reports.view" },
@@ -24,17 +25,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-brand text-white lg:flex">
-        <div className="px-6 pt-6 pb-8">
-          <div className="font-display text-xl">{brand.appName}</div>
-          <div className="text-xs text-white/50">{ctx.organization.name}{ctx.branch ? ` · ${ctx.branch.name}` : ""}</div>
+        <div className="px-6 pt-7 pb-8">
+          <Logotype className="h-9 w-auto text-[#F7F3E0]" title={brand.appName} />
+          <div className="font-type mt-3 text-[11px] tracking-[0.14em] text-white/60">FIDÉLITÉ · {ctx.branch ? ctx.branch.name.toUpperCase() : ctx.organization.name.toUpperCase()}</div>
         </div>
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 text-sm">
           {items.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} className="flex items-center gap-3 rounded-lg px-3 py-2 text-white/75 hover:bg-white/10 hover:text-white">
+            <Link key={href} href={href} className="flex items-center gap-3 rounded-full px-3 py-2 text-white/80 hover:bg-white/10 hover:text-white">
               <Icon className="size-4" aria-hidden />{label}
             </Link>
           ))}
-          <Link href="/cashier" className="mt-4 flex items-center gap-3 rounded-lg border border-white/15 px-3 py-2 text-white/90 hover:bg-white/10">
+          <Link href="/cashier" className="mt-4 flex items-center gap-3 rounded-full bg-accent px-4 py-2.5 font-medium text-on-accent hover:brightness-105">
             <ScanLine className="size-4" aria-hidden />Ouvrir la caisse
           </Link>
         </nav>
@@ -45,7 +46,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </aside>
       <div className="min-w-0 flex-1">
         <nav className="flex gap-1 overflow-x-auto border-b border-line bg-surface px-3 py-2 text-sm lg:hidden">
-          {items.map(({ href, label }) => <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-1.5 text-muted hover:bg-black/5">{label}</Link>)}
+          {items.map(({ href, label }) => <Link key={href} href={href} className="whitespace-nowrap rounded-full px-3 py-1.5 text-muted hover:bg-black/5">{label}</Link>)}
         </nav>
         <main className="mx-auto max-w-6xl px-4 py-8 lg:px-8">{children}</main>
       </div>

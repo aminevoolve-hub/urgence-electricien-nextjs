@@ -23,8 +23,8 @@ export function RewardCard({ reward, balance, onPress, compact }: { reward: Cust
         {reward.image_url ? (
           <Image source={{ uri: reward.image_url }} style={{ width: 52, height: 52, borderRadius: radius.sm }} contentFit="cover" />
         ) : (
-          <View style={{ width: 52, height: 52, borderRadius: radius.sm, backgroundColor: theme.accent + "22", alignItems: "center", justifyContent: "center" }}>
-            <Gift color={theme.accent} size={24} />
+          <View style={{ width: 52, height: 52, borderRadius: radius.sm, backgroundColor: theme.accent + "40", alignItems: "center", justifyContent: "center" }}>
+            <Gift color={theme.primary} size={24} />
           </View>
         )}
         <View style={{ flex: 1, gap: 2 }}>
@@ -34,7 +34,7 @@ export function RewardCard({ reward, balance, onPress, compact }: { reward: Cust
       </View>
       {!compact && reward.description_i18n ? <Txt variant="caption">{pickI18n(reward.description_i18n, locale)}</Txt> : null}
       <View style={{ height: 6, borderRadius: 3, backgroundColor: theme.border, overflow: "hidden" }}>
-        <View style={{ width: `${progress * 100}%`, height: 6, backgroundColor: reward.eligible ? theme.success : theme.accent }} />
+        <View style={{ width: `${progress * 100}%`, height: 6, backgroundColor: reward.eligible ? theme.success : theme.primary }} />
       </View>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
         {reward.eligible ? (

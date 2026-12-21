@@ -14,7 +14,7 @@ export default function CardScreen() {
   return (
     <Screen>
       <View style={{ gap: 4 }}>
-        <Txt variant="label" color={theme.accent}>{appName}</Txt>
+        <Txt variant="label" color={theme.primary}>{appName}</Txt>
         <Txt variant="title">{t("card.title")}</Txt>
         <Txt variant="caption">{t("card.instructions")}</Txt>
       </View>

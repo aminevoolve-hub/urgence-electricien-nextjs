@@ -2,7 +2,7 @@ import { Link, router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { AuthShell } from "@/components/auth-shell";
-import { Button, Field, Notice, Txt } from "@/components/ui";
+import { Button, family, Field, Notice, Txt } from "@/components/ui";
 import { config } from "@/lib/config";
 import { errorMessage } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
@@ -11,7 +11,7 @@ import { supabase } from "@/lib/supabase";
 type Mode = "password" | "email-code" | "phone-code";
 
 export default function SignIn() {
-  const { t, locale } = useI18n();
+  const { t, locale, rtl } = useI18n();
   const [mode, setMode] = useState<Mode>("password");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -68,7 +68,7 @@ export default function SignIn() {
         <Button variant="ghost" title={t("auth.forgot")} onPress={() => router.push({ pathname: "/forgot", params: { email } })} />
       </View>
       <Txt variant="caption" align="center">
-        {t("auth.noAccount")} <Link href="/sign-up" replace style={{ fontWeight: "600" }}>{t("auth.signUp")}</Link>
+        {t("auth.noAccount")} <Link href="/sign-up" replace style={{ fontFamily: family("600", rtl) }}>{t("auth.signUp")}</Link>
       </Txt>
     </AuthShell>
   );

@@ -1,7 +1,7 @@
 import { Tabs } from "expo-router/tabs";
 import { Gift, Home, MapPin, QrCode, User } from "lucide-react-native";
-import { View } from "react-native";
-import { Button, Screen, Txt } from "@/components/ui";
+import { Platform, View } from "react-native";
+import { Button, family, Screen, Txt } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useBrand } from "@/lib/brand";
 import { useI18n } from "@/lib/i18n";
@@ -34,8 +34,8 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.muted,
-        tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border, direction: rtl ? "rtl" : "ltr" },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border, direction: rtl ? "rtl" : "ltr", ...(Platform.OS === "web" ? { height: 60, paddingBottom: 6 } : null) },
+        tabBarLabelStyle: { fontSize: 11, lineHeight: 14, fontFamily: family("500", rtl) },
       }}
     >
       <Tabs.Screen name="index" options={{ title: t("tabs.home"), tabBarIcon: ({ color, size }) => <Home color={color} size={size} /> }} />
