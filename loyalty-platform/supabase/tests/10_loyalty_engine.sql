@@ -145,6 +145,10 @@ select public.t_expect_error($$select public.adjust_points('$$ || :'amina' || $$
 select public.t_expect_error($$select public.reverse_transaction('$$ || ((:'r1'::jsonb)->>'transaction_id') || $$', 'oops wrong')$$, 'FORBIDDEN', 'cashier cannot reverse');
 select public.t_expect_error($$select public.dashboard_summary('00000000-0000-4000-8000-000000000001', now() - interval '1 day', now() + interval '1 day')$$, 'FORBIDDEN', 'cashier cannot view reports');
 select public.t_assert((select count(*) from public.loyalty_transactions where branch_id <> '00000000-0000-4000-8000-0000000000b1') = 0, 'cashier sees only own-branch transactions');
+select public.t_assert((select count(*) from public.staff_recent_transactions('00000000-0000-4000-8000-000000000001', now() - interval '1 day')
+                        where customer_name = 'Amina Benali') = 3, 'branch history shows customer names to the cashier');
+select public.t_assert((select count(*) from public.staff_recent_transactions('00000000-0000-4000-8000-000000000001', now() - interval '1 day')
+                        where branch_name <> 'Quince Maârif') = 0, 'branch history limited to own branch');
 
 -- multi-branch: earn at branch 1, redeem at branch 5
 select public.t_as('10000000-0000-4000-8000-000000000004');

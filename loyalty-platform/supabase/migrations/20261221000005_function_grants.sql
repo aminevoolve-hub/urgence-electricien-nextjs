@@ -41,7 +41,8 @@ grant execute on function
   public.report_reward_popularity(uuid, timestamptz, timestamptz, uuid),
   public.campaign_audience_size(uuid, jsonb),
   public.launch_campaign(uuid),
-  public.campaign_performance(uuid)
+  public.campaign_performance(uuid),
+  public.staff_recent_transactions(uuid, timestamptz, integer)
 to authenticated;
 
 -- Server-only (service_role key, used by Next.js route handlers and cron)

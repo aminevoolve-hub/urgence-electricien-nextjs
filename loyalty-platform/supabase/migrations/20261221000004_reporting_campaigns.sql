@@ -310,3 +310,32 @@ returns void
 language sql volatile security definer set search_path = public as $$
   delete from public.push_tokens where token = p_token;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Branch history for cashiers/managers. They cannot browse the customers table
+-- (RLS), so this returns only what the history screen needs, for their branch.
+-- ---------------------------------------------------------------------------
+create or replace function public.staff_recent_transactions(p_org uuid, p_since timestamptz, p_limit integer default 200)
+returns table (
+  id uuid, created_at timestamptz, type public.txn_type, status public.txn_status, amount_mad numeric, points integer,
+  external_ref text, note text, reversal_reason text, source text,
+  customer_name text, member_code text, branch_name text, cashier_name text
+)
+language plpgsql stable security definer set search_path = public as $$
+declare v_branch uuid;
+begin
+  if not public.has_permission(p_org, 'transactions.view') then perform public._err('FORBIDDEN'); end if;
+  v_branch := case when public.is_org_admin(p_org) then null else public.staff_branch_id(p_org) end;
+  return query
+  select t.id, t.created_at, t.type, t.status, t.amount_mad, t.points, t.external_ref, t.note, t.reversal_reason, t.source,
+         c.full_name, c.member_code, b.name, p.full_name
+  from public.loyalty_transactions t
+  join public.customers c on c.id = t.customer_id
+  left join public.branches b on b.id = t.branch_id
+  left join public.profiles p on p.id = t.cashier_user_id
+  where t.organization_id = p_org
+    and t.created_at >= greatest(p_since, now() - interval '31 days')
+    and (v_branch is null or t.branch_id = v_branch)
+  order by t.created_at desc
+  limit least(greatest(p_limit, 1), 500);
+end $$;

@@ -214,6 +214,8 @@ create table public.loyalty_accounts (
   last_activity_at   timestamptz,
   created_at         timestamptz not null default now(),
   updated_at         timestamptz not null default now(),
+  -- composite unique key so that PostgREST embeds customer ↔ account as one-to-one
+  unique (organization_id, customer_id),
   foreign key (organization_id, customer_id) references public.customers(organization_id, id) on delete cascade
 );
 create trigger loyalty_accounts_updated before update on public.loyalty_accounts
