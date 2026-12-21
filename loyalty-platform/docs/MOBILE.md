@@ -128,7 +128,7 @@ JavaScript-only fixes can be shipped without a store review with EAS Update:
 ```bash
 cd apps/mobile
 npx expo export -p web --output-dir dist-web
-MAILPIT_URL=http://127.0.0.1:54324 CASHIER_EMAIL=caisse.casa-maarif.quince@staff.invalid CASHIER_PASSWORD=… \
+MAILPIT_URL=http://127.0.0.1:54324 CASHIER_EMAIL=caisse.casa-ovillage.quince@staff.invalid CASHIER_PASSWORD=… \
   node --env-file=.env scripts/e2e-web.mjs dist-web
 ```
 

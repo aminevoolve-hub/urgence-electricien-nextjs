@@ -40,6 +40,7 @@ const settingsSchema = z.object({
   app_name: str(60).min(2), logo_url: optStr(500), primary_color: hex, secondary_color: hex, background_color: hex,
   font_heading: str(60).min(2), font_body: str(60).min(2), support_email: optStr(120), support_phone: optStr(30),
   terms_url: optStr(500), privacy_url: optStr(500),
+  earn_mode: z.enum(["spend", "visit"]),
   mad_per_point: z.coerce.number().positive().max(10000), points_per_step: z.coerce.number().int().min(1).max(1000),
   min_purchase_mad: z.coerce.number().min(0), max_purchase_mad: z.coerce.number().positive(),
   points_expiry_months: optNum.pipe(z.number().int().min(1).max(120).nullable()),

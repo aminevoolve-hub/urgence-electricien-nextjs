@@ -5,6 +5,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import { BranchCard } from "@/components/branch-card";
 import { PromoBanner } from "@/components/promo-banner";
 import { RewardCard } from "@/components/reward-card";
+import { StampCard } from "@/components/stamp-card";
 import { TxnRow } from "@/components/txn-row";
 import { Button, Card, Divider, Empty, Screen, SectionHeader, Txt, radius } from "@/components/ui";
 import { useAuth, useRefreshOnFocus } from "@/lib/auth";
@@ -17,7 +18,7 @@ import { useLocation } from "@/lib/use-location";
 export default function Home() {
   const { customer, refresh: refreshCustomer } = useAuth();
   const { config, theme, reload } = useBrand();
-  const { t, locale } = useI18n();
+  const { t, locale, unit, earnMode } = useI18n();
   const txns = useTransactions(5);
   useRefreshOnFocus();
   const rewards = useRewards();
@@ -33,14 +34,16 @@ export default function Home() {
 
   const next = rewards.data.find((r) => !r.eligible && r.block_reason === "INSUFFICIENT_POINTS");
   const anyEligible = rewards.data.some((r) => r.eligible);
+  // Stamp card length: the cheapest reward (Quince: 5 purchases = 1 chocolate bar).
+  const target = rewards.data.length ? Math.min(...rewards.data.map((r) => r.points_cost)) : 0;
 
   const nearby = useMemo(() => {
     const list = config?.branches ?? [];
     if (!coords) return list.slice(0, 2).map((b) => ({ b, d: null as number | null }));
+    // Shops without map coordinates are kept, after the ones whose distance is known.
     return list
-      .filter((b) => b.latitude != null && b.longitude != null)
-      .map((b) => ({ b, d: distanceKm(coords, { lat: b.latitude!, lng: b.longitude! }) }))
-      .sort((a, b) => a.d! - b.d!)
+      .map((b) => ({ b, d: b.latitude != null && b.longitude != null ? distanceKm(coords, { lat: b.latitude, lng: b.longitude }) : null }))
+      .sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9))
       .slice(0, 2);
   }, [config?.branches, coords]);
 
@@ -66,8 +69,11 @@ export default function Home() {
         <Txt variant="label" color={theme.onPrimary + "B3"}>{t("home.balance")}</Txt>
         <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
           <Txt variant="display" color={theme.onPrimary} style={{ fontSize: 48, lineHeight: 54, fontVariant: ["tabular-nums"] }}>{formatNumber(balance, locale)}</Txt>
-          <Txt color={theme.onPrimary + "CC"}>{t("common.points")}</Txt>
+          <Txt color={theme.onPrimary + "CC"}>{unit(balance)}</Txt>
         </View>
+        {earnMode === "visit" && target > 0 ? (
+          <StampCard count={balance} target={target} label={`${formatNumber(Math.min(balance, target), locale)} / ${formatNumber(target, locale)} ${unit(target)}`} />
+        ) : null}
         <Txt variant="caption" color={theme.onPrimary + "CC"}>
           {anyEligible
             ? t("home.allUnlocked")

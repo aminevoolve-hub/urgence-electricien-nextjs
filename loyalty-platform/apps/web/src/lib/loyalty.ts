@@ -3,11 +3,12 @@
  * preview while the cashier types. The authoritative computation is
  * public._compute_earn() in PostgreSQL; the server never accepts points from a client.
  */
-export type EarnRule = { madPerPoint: number; pointsPerStep: number; minPurchaseMad: number; maxPointsPerTxn?: number };
+/** Mirrors public._compute_earn; the server's figure is always the one recorded. */
+export type EarnRule = { earnMode?: "spend" | "visit"; madPerPoint: number; pointsPerStep: number; minPurchaseMad: number; maxPointsPerTxn?: number };
 
 export function previewPoints(amountMad: number, rule: EarnRule, multiplier = 1, bonus = 0): number {
   if (!Number.isFinite(amountMad) || amountMad <= 0 || amountMad < rule.minPurchaseMad) return 0;
-  const base = Math.floor(amountMad / rule.madPerPoint) * rule.pointsPerStep;
+  const base = rule.earnMode === "visit" ? rule.pointsPerStep : Math.floor(amountMad / rule.madPerPoint) * rule.pointsPerStep;
   const total = Math.floor(base * multiplier) + bonus;
   const best = Math.max(base, total);
   return rule.maxPointsPerTxn ? Math.min(best, rule.maxPointsPerTxn) : best;

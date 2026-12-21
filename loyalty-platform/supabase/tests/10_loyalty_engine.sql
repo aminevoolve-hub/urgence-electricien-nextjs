@@ -1,7 +1,8 @@
 -- =============================================================================
 -- Loyalty engine & security test-suite (run by scripts/test-db.sh)
--- Note: today's seed contains a "Monday ×2" promotion; we disable it first so
--- that the base rule (10 MAD = 1 point) is tested deterministically.
+-- The suite builds its own fixture (per-amount rule, five branches, four
+-- point-priced rewards) instead of relying on the demo seed, which carries
+-- Quince's real stamp card. The stamp card itself is tested in 20_stamp_card.sql.
 -- =============================================================================
 \set QUIET on
 \set ON_ERROR_STOP on
@@ -43,7 +44,25 @@ end $$;
 grant execute on function public.t_assert(boolean, text), public.t_expect_error(text, text, text),
   public.t_as(uuid), public.t_check_invariants() to authenticated, anon, service_role;
 
+-- ---------- fixture: per-amount rule (10 MAD = 1 point, 20 MAD minimum, 10 welcome points, 12-month expiry) ----------
 update public.promotions set is_active = false;
+update public.rewards set is_active = false;
+update public.organization_settings
+   set earn_mode = 'spend', mad_per_point = 10, points_per_step = 1, min_purchase_mad = 20,
+       welcome_bonus_points = 10, points_expiry_months = 12
+ where organization_id = '00000000-0000-4000-8000-000000000001';
+insert into public.branches (id, organization_id, code, name, address_line, city) values
+  ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-000000000001', 'CASA-MAARIF', 'Quince Maârif', 'test', 'Casablanca'),
+  ('00000000-0000-4000-8000-0000000000b2', '00000000-0000-4000-8000-000000000001', 'CASA-ANFA',   'Quince Anfa',   'test', 'Casablanca'),
+  ('00000000-0000-4000-8000-0000000000b3', '00000000-0000-4000-8000-000000000001', 'RABAT-AGDAL', 'Quince Agdal',  'test', 'Rabat'),
+  ('00000000-0000-4000-8000-0000000000b4', '00000000-0000-4000-8000-000000000001', 'MRK-GUELIZ',  'Quince Guéliz', 'test', 'Marrakech'),
+  ('00000000-0000-4000-8000-0000000000b5', '00000000-0000-4000-8000-000000000001', 'TNG-CENTRE',  'Quince Tanger', 'test', 'Tanger')
+on conflict (id) do update set code = excluded.code, name = excluded.name, city = excluded.city;
+insert into public.rewards (organization_id, name_i18n, type, points_cost, value, sort_order, min_purchase_mad) values
+  ('00000000-0000-4000-8000-000000000001', '{"fr":"Espresso offert"}', 'free_item', 30, null, 1, null),
+  ('00000000-0000-4000-8000-000000000001', '{"fr":"Boisson chaude offerte"}', 'free_item', 50, null, 2, null),
+  ('00000000-0000-4000-8000-000000000001', '{"fr":"Dessert offert"}', 'free_item', 80, null, 3, null),
+  ('00000000-0000-4000-8000-000000000001', '{"fr":"-20 %"}', 'discount_percent', 150, 20, 4, 100);
 
 -- ---------- fixtures ----------
 -- second tenant for isolation tests

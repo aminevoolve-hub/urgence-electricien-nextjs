@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Gift, Loader2, RotateCcw, Search, Sparkles, UserRound } from "lucide-react";
 import { Badge, Button, Field, Input, Notice, Select, cx } from "@/components/ui";
-import { dict, type Dict } from "./i18n";
+import { getDict, unitFor, type Dict } from "./i18n";
 import { Scanner } from "./scanner";
 import { errorMessage, type Lang } from "@/lib/errors";
 import { formatMad, formatNumber, parseMad, previewPoints, type EarnRule } from "@/lib/loyalty";
@@ -36,7 +36,7 @@ export function Terminal(props: {
   fixedBranch: string | null;
 }) {
   const [lang, setLang] = useState<Lang>("fr");
-  const t: Dict = dict[lang];
+  const t: Dict = getDict(lang, props.rule.earnMode);
   useEffect(() => {
     const saved = localStorage.getItem("cashier-lang") as Lang | null;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate persisted preference once
@@ -197,7 +197,7 @@ export function Terminal(props: {
             </div>
             <div className="mt-8 text-xs uppercase tracking-widest text-white/60">{t.balance}</div>
             <div className="font-display text-6xl tabular">{formatNumber(customer.points_balance)}</div>
-            <div className="text-sm text-accent">{t.points}</div>
+            <div className="text-sm text-accent">{unitFor(t, customer.points_balance)}</div>
             <div className="mt-6 text-xs text-white/60">{formatNumber(customer.visits_count)} {t.visits} · {t.memberSince} {new Date(customer.member_since).toLocaleDateString(lang === "ar" ? "ar-MA" : "fr-MA")}</div>
             {customer.status !== "active" && <div className="mt-4"><Badge tone="danger">{customer.status}</Badge></div>}
             <Button variant="ghost" className="mt-6 w-full text-white hover:bg-white/10" onClick={reset}><RotateCcw className="size-4" />{t.change}</Button>
@@ -234,7 +234,9 @@ export function Terminal(props: {
                   <div className="text-end text-xs text-muted">
                     {livePreview?.promotion_id && <Badge tone="accent"><Sparkles className="me-1 size-3" />{t.promoApplied} ×{livePreview.multiplier}</Badge>}
                     {amountValue && amountValue < props.rule.minPurchaseMad && <div>{t.belowMin}: {formatMad(props.rule.minPurchaseMad)}</div>}
-                    <div className="mt-1">{formatMad(props.rule.madPerPoint)} = {props.rule.pointsPerStep} pt</div>
+                    <div className="mt-1">{props.rule.earnMode === "visit"
+                      ? `${props.rule.pointsPerStep} ${unitFor(t, props.rule.pointsPerStep)} ${t.perPurchase}`
+                      : `${formatMad(props.rule.madPerPoint)} = ${props.rule.pointsPerStep} pt`}</div>
                   </div>
                 </div>
 
@@ -262,7 +264,7 @@ export function Terminal(props: {
                       <div>
                         <div className="font-medium">{name(r)}</div>
                         <div className="text-xs text-muted tabular">
-                          {r.points_cost} {t.points}{!r.eligible && r.points_missing > 0 ? ` · ${r.points_missing} ${t.missing}` : ""}
+                          {r.points_cost} {unitFor(t, r.points_cost)}{!r.eligible && r.points_missing > 0 ? ` · ${r.points_missing} ${t.missing}` : ""}
                           {!r.eligible && r.points_missing === 0 && r.block_reason ? ` · ${errorMessage(r.block_reason, lang)}` : ""}
                         </div>
                       </div>
@@ -272,7 +274,7 @@ export function Terminal(props: {
                 ))}
                 {pendingReward && (
                   <div role="alertdialog" className="rounded-xl border border-accent/40 bg-accent/10 p-4">
-                    <div className="font-medium">{t.redeemConfirm}: {name(pendingReward)} (−{pendingReward.points_cost} {t.points})</div>
+                    <div className="font-medium">{t.redeemConfirm}: {name(pendingReward)} (−{pendingReward.points_cost} {unitFor(t, pendingReward.points_cost)})</div>
                     <Field label={t.purchase} className="mt-3"><Input inputMode="decimal" value={purchase} onChange={(e) => setPurchase(e.target.value)} dir="ltr" /></Field>
                     <div className="mt-3 flex gap-2">
                       <Button variant="accent" onClick={submitRedeem} disabled={busy}>{busy ? t.processing : t.confirm}</Button>
@@ -304,8 +306,8 @@ function SuccessView({ t, done, onNext }: { t: Dict; done: { kind: "earn" | "red
       <div className="mt-6 font-display text-5xl tabular">
         {done.kind === "earn" ? `+${formatNumber(r.points)}` : formatNumber(r.points)}
       </div>
-      <div className="text-sm text-muted">{done.kind === "earn" ? t.earned : `${t.redeemed}${r.reward_name ? ` — ${r.reward_name}` : ""}`}</div>
-      <div className="mt-6 rounded-xl bg-black/[.03] p-3 text-sm">{t.newBalance}: <b className="tabular">{formatNumber(r.balance)} {t.points}</b></div>
+      <div className="text-sm text-muted">{done.kind === "earn" ? (r.points === 1 ? t.earnedOne : t.earned) : `${t.redeemed}${r.reward_name ? ` — ${r.reward_name}` : ""}`}</div>
+      <div className="mt-6 rounded-xl bg-black/[.03] p-3 text-sm">{t.newBalance}: <b className="tabular">{formatNumber(r.balance)} {unitFor(t, r.balance)}</b></div>
       <Button size="lg" className="mt-8 w-full" onClick={onNext} autoFocus>{t.nextCustomer}</Button>
     </section>
   );

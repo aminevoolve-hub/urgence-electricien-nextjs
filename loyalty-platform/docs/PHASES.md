@@ -99,7 +99,7 @@ consenting customer, CSV export contents.
 constant-time secret check, security headers, documentation (README, architecture, API, setup, deployment,
 mobile/store guides), environment templates, demo account script without hard-coded credentials.
 
-**Tests** — E2E: POS award 120 MAD → 12 points at Rabat Agdal, replay returns the same transaction, invalid key
+**Tests** — E2E: POS award 120 MAD → 12 points at Rabat Hay Riad, replay returns the same transaction, invalid key
 401, cron 401 without secret / 200 with it, ledger sums equal balances for every account.
 
 ## Test summary

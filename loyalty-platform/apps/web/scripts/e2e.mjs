@@ -45,11 +45,25 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: jo
 const service = createClient(SB_URL, SERVICE, { auth: { persistSession: false } });
 const customerClient = createClient(SB_URL, ANON, { auth: { persistSession: false } });
 
-// Promotions (e.g. the seeded "double points Monday") would change the expected
-// numbers: pause them during the test and restore them afterwards.
+// The journeys below check exact figures for the per-amount rule (10 MAD = 1 point, 20 MAD minimum,
+// 10 welcome points, an espresso for 30 points). The seed carries Quince's real offer (a stamp card),
+// so the run switches to that rule, pauses promotions and rewards, and restores everything afterwards.
+const ORG = (await service.from("organizations").select("id").eq("slug", "quince").single()).data.id;
+const { data: savedSettings } = await service.from("organization_settings")
+  .select("earn_mode, mad_per_point, points_per_step, min_purchase_mad, welcome_bonus_points").eq("organization_id", ORG).single();
+await service.from("organization_settings").update({ earn_mode: "spend", mad_per_point: 10, points_per_step: 1, min_purchase_mad: 20, welcome_bonus_points: 10 }).eq("organization_id", ORG);
 const { data: livePromos } = await service.from("promotions").select("id").eq("is_active", true);
 await service.from("promotions").update({ is_active: false }).in("id", (livePromos ?? []).map((p) => p.id));
-const restorePromos = () => service.from("promotions").update({ is_active: true }).in("id", (livePromos ?? []).map((p) => p.id));
+const { data: liveRewards } = await service.from("rewards").select("id").eq("is_active", true);
+await service.from("rewards").update({ is_active: false }).in("id", (liveRewards ?? []).map((r) => r.id));
+const { data: testReward } = await service.from("rewards")
+  .insert({ organization_id: ORG, name_i18n: { fr: "Espresso offert (e2e)" }, type: "free_item", points_cost: 30, sort_order: 0 }).select("id").single();
+const restorePromos = async () => {
+  await service.from("promotions").update({ is_active: true }).in("id", (livePromos ?? []).map((p) => p.id));
+  await service.from("rewards").update({ is_active: false }).eq("id", testReward.id);
+  await service.from("rewards").update({ is_active: true }).in("id", (liveRewards ?? []).map((r) => r.id));
+  await service.from("organization_settings").update(savedSettings).eq("organization_id", ORG);
+};
 
 // ---------------------------------------------------------------------------
 step("Customer registers in the app and confirms the e-mail OTP");
@@ -101,17 +115,17 @@ async function login(username, password) {
 
 try {
   // -------------------------------------------------------------------------
-  step("Cashier (Maârif) logs in with a username and scans the QR with the camera");
+  step("Cashier (O'Village) logs in with a username and scans the QR with the camera");
   const bad = await browser.newPage();
   await bad.goto(WEB + "/login");
-  await bad.fill("input[name=identifier]", "caisse.casa-maarif");
+  await bad.fill("input[name=identifier]", "caisse.casa-ovillage");
   await bad.fill("input[name=password]", "wrong-password");
   await bad.click("button[type=submit]");
   await bad.getByText("Identifiant ou mot de passe incorrect").waitFor();
   ok(true, "wrong password rejected");
   await bad.close();
 
-  const c1 = await login("caisse.casa-maarif", STAFF_PW);
+  const c1 = await login("caisse.casa-ovillage", STAFF_PW);
   ok(new URL(c1.page.url()).pathname === "/cashier", "cashier lands on the till");
   const blocked = await c1.page.goto(WEB + "/admin/settings");
   ok(new URL(c1.page.url()).pathname !== "/admin/settings" || blocked.status() === 403, "cashier cannot open the admin dashboard");
@@ -163,12 +177,12 @@ try {
   ok(csrf.status() === 403, "cross-origin request rejected");
 
   // -------------------------------------------------------------------------
-  step("Customer redeems at another branch (Tanger) — single shared balance");
-  const c5 = await login("caisse.tng-centre", STAFF_PW);
+  step("Customer redeems at another branch (Sela Park) — single shared balance");
+  const c5 = await login("caisse.agadir-selapark", STAFF_PW);
   await c5.page.fill("input[placeholder*='Code membre']", phone);
   await c5.page.getByRole("button", { name: "Rechercher" }).click();
   await c5.page.getByText(CUST_NAME).waitFor();
-  ok(await c5.page.getByText("35", { exact: true }).first().isVisible(), "Tanger sees the balance earned in Maârif (35)");
+  ok(await c5.page.getByText("35", { exact: true }).first().isVisible(), "Sela Park sees the balance earned at O'Village (35)");
   await c5.page.getByRole("button", { name: /Récompenses/ }).click();
   await shot(c5.page, "05-cashier-rewards");
   await c5.page.getByRole("button", { name: "Utiliser" }).first().click();
@@ -179,7 +193,7 @@ try {
 
   step("Customer sees history and notifications in the app (RLS)");
   const { data: txns } = await customerClient.from("loyalty_transactions").select("type, points, branches(name)").order("created_at");
-  ok(txns.length === 6 && txns.some((t) => t.type === "redeem" && t.branches.name.includes("Tanger")), "customer sees own 6 transactions incl. Tanger redemption");
+  ok(txns.length === 6 && txns.some((t) => t.type === "redeem" && t.branches.name.includes("Sela Park")), "customer sees own 6 transactions incl. Sela Park redemption");
   const { data: notifs } = await customerClient.from("notifications").select("kind, title");
   ok(notifs.some((n) => n.kind === "points_earned") && notifs.some((n) => n.kind === "points_redeemed") && notifs.some((n) => n.kind === "reward_unlocked"), "points earned / reward unlocked / redeemed notifications created");
   const hack = await customerClient.rpc("award_points", { p_customer_id: me.id, p_amount_mad: 5000, p_idempotency_key: randomUUID() });
@@ -191,8 +205,8 @@ try {
   ok(Boolean(anonRead.error) || anonRead.data.length === 0, "anonymous visitors cannot read customers");
 
   // -------------------------------------------------------------------------
-  step("Manager (Maârif) reverses a transaction from the history page");
-  const m1 = await login("manager.casa-maarif", STAFF_PW);
+  step("Manager (O'Village) reverses a transaction from the history page");
+  const m1 = await login("manager.casa-ovillage", STAFF_PW);
   await m1.page.goto(WEB + "/cashier/history");
   await shot(m1.page, "07-manager-history");
   const row = m1.page.locator("tr", { hasText: CUST_NAME }).filter({ hasText: "+4" }).first();
@@ -263,13 +277,13 @@ try {
   step("POS integration API (API key) and cron");
   const prefix = "lk_" + randomBytes(4).toString("hex");
   const full = `${prefix}.${randomBytes(24).toString("base64url")}`;
-  await service.from("api_keys").insert({ organization_id: "00000000-0000-4000-8000-000000000001", branch_id: "00000000-0000-4000-8000-0000000000b3",
+  await service.from("api_keys").insert({ organization_id: "00000000-0000-4000-8000-000000000001", branch_id: "00000000-0000-4000-8000-0000000000b2",
     name: "E2E POS", key_prefix: prefix, key_hash: "\\x" + createHash("sha256").update(full).digest("hex") });
   const idem = randomUUID();
   const pos = async () => fetch(WEB + "/api/v1/pos/transactions", { method: "POST", headers: { Authorization: `Bearer ${full}`, "Idempotency-Key": idem, "Content-Type": "application/json" },
     body: JSON.stringify({ customer: me.member_code, amount_mad: 120, receipt_number: "POS-" + idem.slice(0, 8) }) });
   const p1 = await pos(); const p1j = await p1.json();
-  ok(p1.status === 201 && p1j.data.points_earned === 12 && p1j.data.branch.includes("Agdal"), "POS awards 12 points for 120 MAD at Rabat Agdal");
+  ok(p1.status === 201 && p1j.data.points_earned === 12 && p1j.data.branch.includes("Hay Riad"), "POS awards 12 points for 120 MAD at Rabat Hay Riad");
   const p2 = await pos(); const p2j = await p2.json();
   ok(p2.status === 200 && p2j.data.replayed && p2j.data.new_balance === p1j.data.new_balance, "POS retry is idempotent");
   const badKey = await fetch(WEB + "/api/v1/pos/transactions", { method: "POST", headers: { Authorization: `Bearer ${prefix}.wrongwrongwrongwrongwrong`, "Idempotency-Key": randomUUID() }, body: "{}" });

@@ -9,7 +9,7 @@ import { useI18n } from "@/lib/i18n";
 export default function CardScreen() {
   const { customer } = useAuth();
   const { appName, theme } = useBrand();
-  const { t, locale } = useI18n();
+  const { t, locale, unit } = useI18n();
   useRefreshOnFocus();
   return (
     <Screen>
@@ -22,7 +22,7 @@ export default function CardScreen() {
       <View style={{ alignItems: "center", gap: 2 }}>
         <Txt variant="heading" align="center">{customer?.full_name}</Txt>
         <Txt variant="caption" align="center">
-          {formatNumber(customer?.loyalty_accounts?.points_balance ?? 0, locale)} {t("common.points")}
+          {formatNumber(customer?.loyalty_accounts?.points_balance ?? 0, locale)} {unit(customer?.loyalty_accounts?.points_balance ?? 0)}
         </Txt>
       </View>
       <Txt variant="caption" align="center">{t("card.brightness")}</Txt>

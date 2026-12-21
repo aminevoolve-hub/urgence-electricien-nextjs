@@ -72,7 +72,8 @@ try {
   const phone = `06${suffix.slice(-7)}9`;
   await page.goto(APP);
   await page.getByText("Créer un compte").first().waitFor({ timeout: 30000 });
-  ok(await page.getByText("10,00 MAD = 1 point").or(page.getByText("10 MAD = 1 point")).count() > 0, "welcome screen shows the earning rule from the database");
+  // The seed carries Quince's offer: one stamp per purchase, five stamps = a chocolate bar.
+  ok(await page.getByText("1 tampon par achat").count() > 0, "welcome screen shows the earning rule from the database (stamp card)");
   await shot(page, "01-welcome");
   await page.getByRole("button", { name: "Créer un compte" }).click();
   await page.getByLabel("Nom complet").fill("Yasmine App");
@@ -88,8 +89,8 @@ try {
   await page.getByRole("button", { name: "Vérifier" }).click();
   await page.getByText("Bonjour Yasmine").waitFor({ timeout: 20000 });
   ok(true, "account verified, customer lands on home");
-  await page.getByText("Vos points").waitFor();
-  ok(await page.getByText("10", { exact: true }).count() > 0, "welcome bonus shown (10 points)");
+  await page.getByText(/Plus que 5 achats pour/).waitFor();
+  ok(true, "empty stamp card: five purchases to the chocolate bar");
   await shot(page, "03-home");
 
   // ---------------------------------------------------------------------------
@@ -104,7 +105,7 @@ try {
   await shot(page, "04-card");
 
   // ---------------------------------------------------------------------------
-  step("Points earned at the till appear in the app");
+  step("A purchase at the till stamps the card in the app");
   const cashier = createClient(SB_URL, ANON, { auth: { persistSession: false } });
   const { error: cErr } = await cashier.auth.signInWithPassword({ email: process.env.CASHIER_EMAIL, password: process.env.CASHIER_PASSWORD });
   ok(!cErr, "cashier signed in (server-side award)");
@@ -112,12 +113,11 @@ try {
   const { data: found } = await cashier.rpc("staff_lookup_customer", { p_org: mem.organization_id, p_query: memberCode });
   ok(found?.customer_id || found?.id, "cashier found the customer by member code");
   const custId = found.customer_id ?? found.id;
-  const { data: earned, error: aErr } = await cashier.rpc("award_points", { p_customer_id: custId, p_amount_mad: 450, p_idempotency_key: randomUUID() });
-  ok(!aErr, `cashier awarded ${earned?.points} points for 450 MAD (server-computed, promotions included)` + (aErr ? `: ${aErr.message}` : ""));
-  const expected = String(10 + earned.points);
+  const { data: earned, error: aErr } = await cashier.rpc("award_points", { p_customer_id: custId, p_amount_mad: 45, p_idempotency_key: randomUUID() });
+  ok(!aErr && earned.points === 1, `one stamp for a 45 MAD purchase (server-computed)` + (aErr ? `: ${aErr.message}` : ""));
   await page.getByRole("tab", { name: /Accueil/ }).click();
-  await page.getByText(expected, { exact: true }).first().waitFor({ timeout: 15000 });
-  ok(true, `home balance updated to ${expected}`);
+  await page.getByText(/Plus que 4 achats pour/).waitFor({ timeout: 15000 });
+  ok(true, "home stamp card updated (4 purchases to go)");
   await page.getByText("Achat").first().waitFor();
   ok(true, "purchase listed in latest activity");
   await shot(page, "05-home-after-earn");
@@ -126,9 +126,15 @@ try {
   step("Rewards eligibility");
   // (tabs stay mounted on web; load the tab directly so hidden screens don't overlap)
   await page.goto(APP + "/rewards");
-  await page.getByText("Disponible").first().waitFor();
-  ok(await page.getByText("Disponible").count() >= 2, "rewards within balance marked available");
-  ok(await page.getByText(/Encore \d+ pts/).count() >= 1, "remaining points shown for locked rewards");
+  await page.getByText("Encore 4 achats").waitFor();
+  ok(true, "chocolate bar locked, purchases to go shown");
+  for (const amount of [32, 58, 21, 76]) {
+    const { error } = await cashier.rpc("award_points", { p_customer_id: custId, p_amount_mad: amount, p_idempotency_key: randomUUID() });
+    ok(!error, `purchase of ${amount} MAD stamped`);
+  }
+  await page.reload();
+  await page.getByText("Disponible").first().waitFor({ timeout: 15000 });
+  ok(true, "fifth stamp: the chocolate bar is available");
   await shot(page, "06-rewards");
   await page.getByText("Disponible").filter({ visible: true }).first().click();
   await page.getByText(/Récompense choisie/).waitFor();
@@ -140,9 +146,9 @@ try {
   step("Branch locator");
   await page.goto(APP + "/branches");
   await page.getByText("Nos adresses").waitFor();
-  ok(await page.getByText(/Quince /).count() >= 5, "5 branches listed");
+  ok(await page.getByText(/Quince /).count() >= 3, "the three Quince shops listed");
   await shot(page, "07-branches");
-  await page.getByText("Quince Agdal").click();
+  await page.getByText("Quince Hay Riad").click();
   await page.getByText("Horaires").waitFor();
   ok(await page.getByText("Itinéraire").count() > 0 && await page.getByText("Lundi").count() > 0, "branch detail: hours + directions");
   await shot(page, "08-branch");
@@ -151,8 +157,8 @@ try {
   // ---------------------------------------------------------------------------
   step("Notifications inbox");
   await page.goto(APP + "/notifications");
-  await page.getByText(/points/i).first().waitFor();
-  ok(await page.getByText(new RegExp(`\\b${earned.points}\\b`)).count() > 0, "earned-points notification received");
+  await page.getByText("+1 tampon").first().waitFor();
+  ok(true, "stamp notification received");
   await shot(page, "09-notifications");
 
   // ---------------------------------------------------------------------------

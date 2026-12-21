@@ -62,7 +62,7 @@ preferred_branch_id, locale, marketing_consent, notify_points, notify_rewards, n
 {
   "transaction_id": "uuid", "type": "earn", "status": "completed",
   "points": 16, "base_points": 8, "multiplier": 2.0, "promotion_id": "uuid",
-  "amount_mad": 80, "branch_id": "uuid", "branch_name": "Quince Maârif",
+  "amount_mad": 80, "branch_id": "uuid", "branch_name": "Quince O'Village",
   "customer_id": "uuid", "customer_name": "Leila B.", "balance": 42,
   "created_at": "2026-12-21T10:04:00Z", "replayed": false, "previous_balance": 26
 }
@@ -129,7 +129,7 @@ Content-Type: application/json
   "customer": "LYL1.… | member code | phone",
   "amount_mad": 120.00,
   "receipt_number": "T-000123",      // optional, unique per branch
-  "branch_code": "RABAT-AGDAL"       // required if the key is not bound to a branch
+  "branch_code": "RABAT-HAYRIAD"       // required if the key is not bound to a branch
 }
 ```
 
@@ -150,7 +150,7 @@ Points are always computed by the server from the amount — the API does not ac
 curl -X POST https://loyalty.example.com/api/v1/pos/transactions \
   -H "Authorization: Bearer $POS_KEY" -H "Idempotency-Key: T-000123" \
   -H "Content-Type: application/json" \
-  -d '{"customer":"ABCDE-12345","amount_mad":120,"receipt_number":"T-000123","branch_code":"RABAT-AGDAL"}'
+  -d '{"customer":"ABCDE-12345","amount_mad":120,"receipt_number":"T-000123","branch_code":"RABAT-HAYRIAD"}'
 ```
 
 Not implemented yet (see [PHASES.md](PHASES.md)): POS-side customer lookup and redemption endpoints.

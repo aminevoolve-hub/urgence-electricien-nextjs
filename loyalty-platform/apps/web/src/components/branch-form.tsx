@@ -15,7 +15,7 @@ export function BranchForm({ b = {}, managers }: { b?: BranchRow; managers: { us
     <ActionForm action={saveBranch}>
       <input type="hidden" name="id" value={b.id ?? ""} />
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Code" hint="Ex. CASA-MAARIF"><Input name="code" defaultValue={b.code} required /></Field>
+        <Field label="Code" hint="Ex. CASA-OVILLAGE"><Input name="code" defaultValue={b.code} required /></Field>
         <Field label="Nom" className="sm:col-span-2"><Input name="name" defaultValue={b.name} required /></Field>
         <Field label="Adresse" className="sm:col-span-2"><Input name="address_line" defaultValue={b.address_line} required /></Field>
         <Field label="Ville"><Input name="city" defaultValue={b.city} required /></Field>

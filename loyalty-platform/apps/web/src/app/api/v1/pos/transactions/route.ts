@@ -12,7 +12,7 @@ import { dispatchPendingNotifications } from "@/lib/push";
  * POST /api/v1/pos/transactions
  * Authorization: Bearer lk_xxxxxxxx.secret
  * Idempotency-Key: <unique per sale, e.g. the receipt UUID>
- * { "customer": "LYL1.… | ABCDE-23456", "amount_mad": 80, "receipt_number": "T-1029", "branch_code": "CASA-MAARIF" }
+ * { "customer": "LYL1.… | ABCDE-23456", "amount_mad": 80, "receipt_number": "T-1029", "branch_code": "CASA-OVILLAGE" }
  */
 const schema = z.object({
   customer: z.string().trim().min(5).max(200),

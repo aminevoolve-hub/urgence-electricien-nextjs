@@ -14,7 +14,7 @@ export type CustomerReward = {
 
 export function RewardCard({ reward, balance, onPress, compact }: { reward: CustomerReward; balance: number; onPress?: () => void; compact?: boolean }) {
   const { theme } = useBrand();
-  const { t, locale } = useI18n();
+  const { t, locale, unit } = useI18n();
   const progress = Math.min(1, balance / Math.max(1, reward.points_cost));
   const reason = reward.block_reason && reward.block_reason !== "INSUFFICIENT_POINTS" ? reward.block_reason : null;
   return (
@@ -29,7 +29,7 @@ export function RewardCard({ reward, balance, onPress, compact }: { reward: Cust
         )}
         <View style={{ flex: 1, gap: 2 }}>
           <Txt style={{ fontWeight: "600" }} numberOfLines={2}>{pickI18n(reward.name_i18n, locale)}</Txt>
-          <Txt variant="caption">{formatNumber(reward.points_cost, locale)} {t("common.pts")}</Txt>
+          <Txt variant="caption">{formatNumber(reward.points_cost, locale)} {unit(reward.points_cost)}</Txt>
         </View>
       </View>
       {!compact && reward.description_i18n ? <Txt variant="caption">{pickI18n(reward.description_i18n, locale)}</Txt> : null}

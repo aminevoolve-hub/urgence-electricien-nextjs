@@ -11,6 +11,15 @@ test("floors partial steps", () => assert.equal(previewPoints(89.99, rule), 8));
 test("below minimum gives 0", () => assert.equal(previewPoints(15, rule), 0));
 test("multiplier and bonus", () => assert.equal(previewPoints(100, rule, 2, 5), 25));
 test("cap per transaction", () => assert.equal(previewPoints(1_000_000, rule), 5000));
+
+const stamp = { earnMode: "visit" as const, madPerPoint: 10, pointsPerStep: 1, minPurchaseMad: 0 };
+test("visit rule: one stamp per purchase, whatever the amount", () => {
+  assert.equal(previewPoints(12, stamp), 1);
+  assert.equal(previewPoints(480, stamp), 1);
+});
+test("visit rule: no stamp without a purchase", () => assert.equal(previewPoints(0, stamp), 0));
+test("visit rule: promotion doubles the stamp", () => assert.equal(previewPoints(30, stamp, 2), 2));
+test("visit rule: minimum purchase applies", () => assert.equal(previewPoints(15, { ...stamp, minPurchaseMad: 20 }), 0));
 test("parses French decimal comma", () => assert.equal(parseMad("80,50"), 80.5));
 test("rejects 3 decimals and garbage", () => {
   assert.equal(parseMad("80.555"), null);

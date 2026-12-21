@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { config } from "./config";
+import { useI18n } from "./i18n";
 import type { OpeningHours } from "./hours";
 import { supabase } from "./supabase";
 
@@ -29,7 +30,7 @@ export type AppConfig = {
     background_color: string | null; font_heading: string | null; font_body: string | null;
     support_email: string | null; support_phone: string | null; terms_url: string | null; privacy_url: string | null;
   };
-  loyalty: { mad_per_point: number; points_per_step: number; min_purchase_mad: number; points_expiry_months: number | null; welcome_bonus_points: number };
+  loyalty: { earn_mode?: "spend" | "visit"; mad_per_point: number; points_per_step: number; min_purchase_mad: number; points_expiry_months: number | null; welcome_bonus_points: number };
   branches: Branch[];
   promotions: Promotion[];
 };
@@ -95,6 +96,7 @@ const CACHE_KEY = `app.config.${config.orgSlug}`;
 export function BrandProvider({ children }: { children: ReactNode }) {
   const [cfg, setCfg] = useState<AppConfig | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const { setEarnMode } = useI18n();
 
   const reload = useCallback(async () => {
     const { data, error } = await supabase.rpc("get_public_app_config", { p_slug: config.orgSlug });
@@ -111,6 +113,10 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async: state is only set once the request resolves
     reload();
   }, [reload]);
+
+  // Wording follows the organization's rule: "tampons" for a stamp card, "points" otherwise.
+  const earnMode = cfg?.loyalty.earn_mode === "visit" ? "visit" : "spend";
+  useEffect(() => { setEarnMode(earnMode); }, [earnMode, setEarnMode]);
 
   const value = useMemo<Ctx>(() => ({
     config: cfg,

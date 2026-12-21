@@ -18,9 +18,18 @@ npx supabase db reset           # applies supabase/migrations/* then supabase/se
 `supabase start` prints the API URL, the **anon key** and the **service_role key**. Studio is at
 http://127.0.0.1:54323 and the local mailbox (verification codes) at http://127.0.0.1:54324.
 
-The seed creates the demo organization `quince` ("Quince Rewards") with **5 branches** (Casablanca Maârif,
-Casablanca Anfa, Rabat Agdal, Marrakech Guéliz, Tanger Centre), 4 rewards, a "double points on Monday" promotion
-and a welcome banner. Addresses are placeholders marked `[Demo]` — replace them in Admin → Branches.
+The seed creates the organization `quince` with Quince's own data from quince.ma:
+
+- **3 shops:**
+  - Casablanca O'Village, daily 10h–22h
+  - Rabat Hay Riad, daily 7h–23h
+  - Agadir Sela Park, daily 8h–22h
+- **The loyalty offer**, "Cinq achats, un chocolat offert": `earn_mode = 'visit'`, one stamp per purchase. One reward, a 180 g Quince chocolate bar, costs 5 stamps.
+- **A banner** presenting the offer in the app.
+
+Map coordinates are not published on quince.ma. Add them in Admin → Succursales so the app can sort shops by distance; directions work without them.
+
+The per-amount rule ("10 MAD = 1 point") is still available. Switch to it in Admin → Paramètres → Mode de cumul.
 
 ### Web (cashier portal + admin)
 
@@ -44,8 +53,8 @@ npm run seed:users
 | Account | Login | Scope |
 |---|---|---|
 | Administrator | `admin@demo.local` (or `DEMO_ADMIN_EMAIL`) | whole organization → `/admin` |
-| Manager × 5 | `manager.casa-maarif`, `manager.casa-anfa`, `manager.rabat-agdal`, `manager.mrk-gueliz`, `manager.tng-centre` | own branch: till, history, reversals, reports |
-| Cashier × 5 | `caisse.casa-maarif`, `caisse.casa-anfa`, `caisse.rabat-agdal`, `caisse.mrk-gueliz`, `caisse.tng-centre` | own branch: till only → `/cashier` |
+| Manager × 3 | `manager.casa-ovillage`, `manager.rabat-hayriad`, `manager.agadir-selapark` | own branch: till, history, reversals, reports |
+| Cashier × 3 | `caisse.casa-ovillage`, `caisse.rabat-hayriad`, `caisse.agadir-selapark` | own branch: till only → `/cashier` |
 
 No credentials are stored in the code. The script is idempotent and must **not** be used in production with
 demo passwords.
@@ -127,7 +136,7 @@ Branches, rewards, promotions and all settings can then be managed from the admi
 ### Create cashier and manager accounts
 
 Admin → **Équipe** (`/admin/staff`) → *Nouveau collaborateur*: full name, **login username**
-(e.g. `caisse.maarif.amine`, lowercase letters, digits, `.`, `-`, `_`), optional e-mail, role
+(e.g. `caisse.ovillage.amine`, lowercase letters, digits, `.`, `-`, `_`), optional e-mail, role
 (*Caissier* / *Manager* / *Administrateur*), branch (required for cashiers and managers) and an initial password
 (10 characters minimum). Each cashier gets an individual account — do not share logins: every transaction records
 the cashier, branch and time.

@@ -49,7 +49,7 @@ export default async function StaffPage() {
         <Card title="Nouveau collaborateur">
           <ActionForm action={createStaff} submitLabel="Créer le compte">
             <Field label="Nom complet"><Input name="full_name" required /></Field>
-            <Field label="Identifiant de connexion" hint="ex. sara.maarif"><Input name="username" required pattern="[a-z0-9._-]{3,40}" autoCapitalize="none" /></Field>
+            <Field label="Identifiant de connexion" hint="ex. sara.ovillage"><Input name="username" required pattern="[a-z0-9._-]{3,40}" autoCapitalize="none" /></Field>
             <Field label="E-mail (optionnel)"><Input name="email" type="email" /></Field>
             <Field label="Rôle"><Select name="role" defaultValue="cashier"><option value="cashier">Caissier</option><option value="manager">Manager</option><option value="admin">Administrateur</option></Select></Field>
             <Field label="Succursale"><BranchSelect branches={branches ?? []} /></Field>
