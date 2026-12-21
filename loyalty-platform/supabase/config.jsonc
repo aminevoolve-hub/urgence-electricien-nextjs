@@ -49,7 +49,8 @@
       "otp_expiry": 3600,
       "template": {
         "confirmation": { "subject": "Votre code de vérification", "content_path": "./supabase/templates/confirmation.html" },
-        "recovery": { "subject": "Réinitialisation de votre mot de passe", "content_path": "./supabase/templates/recovery.html" }
+        "recovery": { "subject": "Réinitialisation de votre mot de passe", "content_path": "./supabase/templates/recovery.html" },
+        "magic_link": { "subject": "Votre code de connexion", "content_path": "./supabase/templates/magic_link.html" }
       }
     },
     // Phone OTP needs an SMS provider (Twilio, MessageBird, Vonage…). Enable it here / in the
