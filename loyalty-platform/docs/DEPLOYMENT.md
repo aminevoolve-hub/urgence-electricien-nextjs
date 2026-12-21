@@ -16,11 +16,12 @@
    | `EXPO_ACCESS_TOKEN` | only if *Enhanced push security* is enabled in Expo |
 
 3. Domain: add e.g. `fidelite.quince.ma` (HTTPS is automatic). The camera scanner requires HTTPS.
-4. Cron (`apps/web/vercel.json`): push dispatch every 5 min, scheduled campaigns every 10 min, points expiry
-   daily at 02:15 UTC. **Vercel Hobby only allows daily cron jobs** — on Hobby, either upgrade to Pro, or enable
-   `pg_cron` for expiry/campaigns and call `/api/cron?job=dispatch` from any scheduler
-   (e.g. GitHub Actions, cron-job.org) with the `Authorization: Bearer $CRON_SECRET` header. Push notifications
-   for transactions are also sent immediately after each cashier action, so the cron is a safety net.
+4. Cron (`apps/web/vercel.json`): one daily job (02:15 UTC) that expires points, launches due campaigns and
+   sends pending push notifications — this fits the Vercel Hobby plan, which only allows daily cron jobs.
+   Push notifications for transactions are already sent right after each cashier action. On Vercel Pro you can
+   add more frequent entries (e.g. `/api/cron?job=dispatch` every 5 minutes, `/api/cron?job=campaigns` every
+   10 minutes); otherwise enable `pg_cron` or call `/api/cron?job=dispatch` from an external scheduler with the
+   `Authorization: Bearer $CRON_SECRET` header.
 5. Supabase → Authentication → URL configuration: set *Site URL* to the web domain.
 
 Any Node.js host works too: `npm ci && npm run build && npm start` (port 3000) behind HTTPS, plus a scheduler
