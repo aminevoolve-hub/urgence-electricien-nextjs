@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getStaffContext, homeFor } from "@/lib/auth";
 import { getBrand } from "@/lib/brand";
 import { Logotype } from "@/components/logo";
+import { demoOpen } from "@/lib/demo";
+import { DemoEntry } from "./demo-entry";
 import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Connexion" };
@@ -29,7 +31,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="w-full max-w-sm animate-rise">
           <h1 className="text-4xl">Connexion</h1>
           <p className="mt-2 text-muted">Caissiers, managers et administrateurs.</p>
-          <LoginForm next={next} />
+          {demoOpen() ? (
+            <>
+              <DemoEntry />
+              <details className="mt-8 border-t border-line pt-5">
+                <summary className="cursor-pointer text-sm text-muted">Se connecter avec un identifiant</summary>
+                <LoginForm next={next} />
+              </details>
+            </>
+          ) : <LoginForm next={next} />}
         </div>
       </section>
     </main>

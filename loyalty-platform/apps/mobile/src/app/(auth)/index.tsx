@@ -1,13 +1,17 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
 import { View } from "react-native";
 import { LanguageSwitch } from "@/components/auth-shell";
 import { Logotype } from "@/components/logo";
 import { Button, fonts, Screen, Txt } from "@/components/ui";
 import { useBrand } from "@/lib/brand";
+import { config as env } from "@/lib/config";
+import { errorMessage } from "@/lib/errors";
 import { formatMad } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { supabase } from "@/lib/supabase";
 
 const cat = require("../../../assets/images/cat-cup.png");
 
@@ -17,6 +21,24 @@ export default function Welcome() {
   const { t, locale, rtl } = useI18n();
   const rule = config?.loyalty;
   const on = theme.onPrimary;
+  const [busy, setBusy] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
+
+  async function enterDemo() {
+    setBusy(true); setDemoError(null);
+    try {
+      const res = await fetch(`${env.demoUrl}/api/demo/customer`, { method: "POST" });
+      if (!res.ok) throw new Error("UNKNOWN");
+      const { token_hash } = (await res.json()) as { token_hash: string };
+      const { error: e } = await supabase.auth.verifyOtp({ token_hash, type: "email" });
+      if (e) throw e;
+      // The root layout switches to the app once the session is set.
+    } catch (e) {
+      setDemoError(errorMessage(e, locale));
+      setBusy(false);
+    }
+  }
+
   return (
     <Screen scroll={false} edges={["top", "bottom"]} background={theme.primary} style={{ justifyContent: "space-between" }}>
       <StatusBar style="light" />
@@ -51,7 +73,9 @@ export default function Welcome() {
 
       <View style={{ gap: 10 }}>
         {error && !config ? <Button title={t("common.retry")} variant="inverse" onPress={reload} /> : null}
-        <Button title={t("auth.signUp")} variant="accent" onPress={() => router.push("/sign-up")} disabled={!config} />
+        {demoError ? <Txt color={on} align="center">{demoError}</Txt> : null}
+        {env.demoUrl ? <Button title={t("auth.demo")} variant="accent" onPress={enterDemo} loading={busy} disabled={!config} /> : null}
+        <Button title={t("auth.signUp")} variant={env.demoUrl ? "inverse" : "accent"} onPress={() => router.push("/sign-up")} disabled={!config} />
         <Button title={t("auth.signIn")} variant="inverse" onPress={() => router.push("/sign-in")} disabled={!config} />
       </View>
     </Screen>

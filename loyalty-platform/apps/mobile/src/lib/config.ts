@@ -15,4 +15,6 @@ export const config = {
   orgSlug: process.env.EXPO_PUBLIC_ORG_SLUG ?? "quince",
   /** Enable SMS one-time codes (requires an SMS provider configured in Supabase Auth). */
   phoneOtp: process.env.EXPO_PUBLIC_ENABLE_PHONE_OTP === "true",
+  /** Demo builds only: portal that hands out the shared demo customer session (no password). */
+  demoUrl: process.env.EXPO_PUBLIC_DEMO_URL || null,
 };

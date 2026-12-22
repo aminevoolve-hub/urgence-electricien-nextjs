@@ -10,7 +10,7 @@ export function LoginForm({ next }: { next?: string }) {
     <form action={action} className="mt-8 flex flex-col gap-4">
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label="Identifiant ou e-mail">
-        <Input name="identifier" autoComplete="username" autoCapitalize="none" required autoFocus />
+        <Input name="identifier" autoComplete="username" autoCapitalize="none" required />
       </Field>
       <Field label="Mot de passe">
         <Input name="password" type="password" autoComplete="current-password" required />

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStaffContext, homeFor } from "@/lib/auth";
 import { publicEnv } from "@/lib/env";
+import { demoToken } from "@/lib/demo";
 
 export type LoginState = { error?: string } | undefined;
 
@@ -45,4 +46,19 @@ export async function signIn(_: LoginState, form: FormData): Promise<LoginState>
   }
   const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
   redirect(safeNext ?? homeFor(ctx));
+}
+
+/** One-click demo entry (no password). Only works while demoOpen(). */
+export async function enterDemo(_: LoginState, form: FormData): Promise<LoginState> {
+  const role = form.get("role") === "cashier" ? "cashier" : "admin";
+  try {
+    const token_hash = await demoToken(role);
+    const supabase = await createClient();
+    const { error } = await supabase.auth.verifyOtp({ token_hash, type: "email" });
+    if (error) throw error;
+  } catch (e) {
+    console.error("[demo]", e);
+    return { error: "UNKNOWN" };
+  }
+  redirect(role === "cashier" ? "/cashier" : "/admin");
 }
